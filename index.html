@@ -1,0 +1,2846 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="guti">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ruleta de Guti Cards</title>
+
+<style>
+/* Base / Modo neutro (fondo gris, ruleta multicolor) */
+:root, [data-theme="neutro"] {
+  --theme-bg-gradient: linear-gradient(135deg, #dcdee1, #c6c9ce, #dcdee1);
+  --theme-header-border: #6b7280;
+  --theme-title-color: #1f2937;
+  --theme-subtitle-color: #4b5563;
+  --theme-tab-active-bg: linear-gradient(135deg, #4b5563, #1f2937);
+  --theme-btn-primary-bg: linear-gradient(135deg, #4b5563, #1f2937);
+  --theme-wheel-stroke: #ffffff;
+  --theme-wheel-slice-even: #4b5563;
+  --theme-wheel-slice-odd: #9ca3af;
+  --theme-wheel-text-even: #ffffff;
+  --theme-wheel-text-odd: #ffffff;
+  --theme-wheel-palette: #e53935, #fb8c00, #f9a825, #43a047, #00acc1, #1e88e5, #8e24aa, #d81b60;
+  --theme-wheel-text-stroke: rgba(0,0,0,.55);
+  --theme-wheel-empty: #eceef1;
+
+  --celeste: #20c4df;
+  --celeste-claro: #eceef1;
+  --azul: #374151;
+  --blanco: #ffffff;
+  --rojo: #d94157;
+  --dorado: #f59e0b;
+  --wheel-max-width: 440px;
+}
+
+html[data-theme="neutro"],
+[data-theme="neutro"] body { background-attachment: fixed; }
+[data-theme="neutro"] .card,
+[data-theme="neutro"] .history,
+[data-theme="neutro"] .live-clock-card,
+[data-theme="neutro"] .keyboard-shortcuts-card {
+  border-color: #c3c7ce;
+  box-shadow: 0 10px 30px rgba(31, 41, 55, 0.15);
+}
+[data-theme="neutro"] .tab { border-color: #b9bdc5; color: #374151; }
+[data-theme="neutro"] .tab.active { color: #ffffff; border-color: transparent; }
+[data-theme="neutro"] .status,
+[data-theme="neutro"] .badge,
+[data-theme="neutro"] .soft,
+[data-theme="neutro"] .flag { background: #eceef1; border-color: #c3c7ce; color: #374151; }
+[data-theme="neutro"] .flag { border: 1px solid #c3c7ce; }
+[data-theme="neutro"] .tier-section { background: #eceef1; border-color: #6b7280; }
+[data-theme="neutro"] .tier-toggle-label { color: #374151; }
+[data-theme="neutro"] label { color: #4b5563; }
+[data-theme="neutro"] .pointer { border-top-color: #1f2937; }
+[data-theme="neutro"] .history-item { background: #f3f4f6; border-left-color: #6b7280; }
+[data-theme="neutro"] .victory { border-color: #6b7280; }
+[data-theme="neutro"] .victory h2 { color: #1f2937; }
+[data-theme="neutro"] .winner-name { background: #eceef1; border-color: #9ca3af; color: #1f2937; }
+
+/* Modo TCG (Blanco y Negro) */
+[data-theme="tcg"] {
+  --theme-bg-gradient: radial-gradient(circle at 10% 0%, #e6e6e6 0%, transparent 30%), linear-gradient(135deg, #ffffff, #f0f0f0, #ffffff);
+  --theme-header-border: #000000;
+  --theme-title-color: #000000;
+  --theme-subtitle-color: #444444;
+  --theme-tab-active-bg: linear-gradient(135deg, #000000, #333333);
+  --theme-btn-primary-bg: linear-gradient(135deg, #000000, #3a3a3a);
+  --theme-wheel-stroke: #000000;
+  --theme-wheel-slice-even: #000000;
+  --theme-wheel-slice-odd: #ffffff;
+  --theme-wheel-text-even: #ffffff;
+  --theme-wheel-text-odd: #000000;
+  --theme-wheel-palette: ;
+  --theme-wheel-text-stroke: ;
+  --theme-wheel-empty: #f0f0f0;
+}
+
+/* Modo Buda (Celeste cielo, Dorado sol, Rojo y Blanco) */
+[data-theme="buda"] {
+  --theme-bg-gradient:
+    radial-gradient(circle at 50% -5%, rgba(255, 214, 102, 0.95) 0%, rgba(255, 190, 60, 0.35) 22%, transparent 45%),
+    repeating-conic-gradient(from 0deg at 50% -8%, rgba(255, 176, 32, 0.28) 0deg 5deg, transparent 5deg 12deg),
+    linear-gradient(180deg, #7fc0ee 0%, #bfe0f7 55%, #ffffff 100%);
+  --theme-header-border: #f5a623;
+  --theme-title-color: #2b1a0a;
+  --theme-subtitle-color: #d62839;
+  --theme-tab-active-bg: linear-gradient(135deg, #d62839, #f5a623);
+  --theme-btn-primary-bg: linear-gradient(135deg, #d62839, #f5a623);
+  --theme-wheel-stroke: #1a1a1a;
+  --theme-wheel-slice-even: #f6a821;
+  --theme-wheel-slice-odd: #d62839;
+  --theme-wheel-text-even: #2a1400;
+  --theme-wheel-text-odd: #ffffff;
+  --theme-wheel-palette: ;
+  --theme-wheel-text-stroke: ;
+  --theme-wheel-empty: #fff4d6;
+}
+
+html[data-theme="buda"],
+[data-theme="buda"] body { background-attachment: fixed; }
+
+[data-theme="buda"] header {
+  background: linear-gradient(180deg, #ffffff 0%, #dff1fc 100%);
+  border-bottom: 5px solid #f5a623;
+}
+[data-theme="buda"] .title { text-shadow: 1px 1px 0 #ffd54d; }
+[data-theme="buda"] .title::before { content: "👑 "; }
+[data-theme="buda"] .logo-title img {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid #f5a623;
+  background: #bfe0f7;
+}
+[data-theme="buda"] .flag { background: #dff1fc; border: 2px solid #f5a623; }
+[data-theme="buda"] .tab { border-color: #f5c14b; color: #7a1020; }
+[data-theme="buda"] .tab.active { color: #ffffff; border-color: transparent; }
+[data-theme="buda"] .card,
+[data-theme="buda"] .history,
+[data-theme="buda"] .live-clock-card,
+[data-theme="buda"] .keyboard-shortcuts-card {
+  border-color: #f5c14b;
+  box-shadow: 0 10px 30px rgba(214, 120, 20, 0.18);
+}
+[data-theme="buda"] .live-clock-card { color: #7a1020; }
+[data-theme="buda"] .pointer { border-top-color: #d62839; }
+[data-theme="buda"] .wheel-center { border-color: #1a1a1a; }
+[data-theme="buda"] .wheel-center::after { background: linear-gradient(135deg, #f5a623, #ffffff); }
+[data-theme="buda"] canvas { box-shadow: 0 8px 20px rgba(245, 166, 35, 0.55); }
+[data-theme="buda"] .status,
+[data-theme="buda"] .badge {
+  background: #fff4d6;
+  border-color: #f5c14b;
+  color: #7a1020;
+}
+[data-theme="buda"] .soft {
+  background: #fff4d6;
+  color: #7a1020;
+  border: 1px solid #f5c14b;
+}
+[data-theme="buda"] .victory { border-color: #f5a623; }
+[data-theme="buda"] .victory h2 { color: #d62839; }
+[data-theme="buda"] .winner-name { background: #fff4d6; border-color: #f5a623; }
+[data-theme="buda"] footer.footer-credits { border-top: 4px solid #f5a623; }
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--theme-title-color);
+  background: var(--theme-bg-gradient);
+  min-height: 100vh;
+  touch-action: manipulation;
+}
+
+header {
+  background: rgba(255, 255, 255, 0.95);
+  border-bottom: 4px solid var(--theme-header-border);
+  padding: 8px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 5px 25px rgba(0, 70, 100, 0.12);
+}
+
+.logo-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-title img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.title {
+  font-size: clamp(14px, 3vw, 24px);
+  font-weight: 900;
+  color: var(--theme-title-color);
+  line-height: 1.2;
+}
+
+.subtitle {
+  margin-top: 2px;
+  color: var(--theme-subtitle-color);
+  opacity: 0.7;
+  font-weight: 600;
+  font-size: clamp(10px, 2vw, 13px);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-selector {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.theme-selector select {
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  border-radius: 8px;
+  border: 1.5px solid var(--theme-header-border);
+  cursor: pointer;
+}
+
+.flag {
+  font-size: 18px;
+  background: var(--celeste-claro);
+  padding: 4px 10px;
+  border-radius: 50px;
+  flex-shrink: 0;
+}
+
+.container {
+  max-width: 1550px;
+  margin: auto;
+  padding: 8px 12px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  flex: 1;
+  min-width: 140px;
+  text-align: center;
+  border: 2px solid #bce9f0;
+  background: white;
+  color: var(--azul);
+  padding: 8px 6px;
+  border-radius: 20px;
+  font-weight: 900;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.tab.active {
+  color: white;
+  border-color: transparent;
+  background: var(--theme-tab-active-bg);
+  box-shadow: 0 4px 12px rgba(8, 116, 161, 0.25);
+}
+
+.live-clock-card {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #b9e9f1;
+  border-radius: 12px;
+  padding: 6px 12px;
+  margin-bottom: 12px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--theme-title-color);
+  box-shadow: 0 2px 8px rgba(7, 82, 127, 0.05);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.mode { display: none; }
+.mode.active { display: block; }
+
+.layout-3col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.order-wheel { order: 1; }
+.order-sidebar { order: 2; }
+.order-config { order: 3; }
+
+.layout-3col.hide-participants .card-participants { display: none; }
+
+.card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #b9e9f1;
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 10px 30px rgba(7, 82, 127, 0.08);
+}
+
+.card h2 {
+  margin-top: 0;
+  margin-bottom: 8px;
+  font-size: 16px;
+  color: var(--theme-title-color);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.tier-section {
+  grid-column: 1 / span 2;
+  background: #f0fdfa;
+  border: 1.5px dashed #0d9488;
+  border-radius: 10px;
+  padding: 8px;
+  margin-top: 4px;
+}
+
+.tier-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tier-toggle-label {
+  font-size: 11px;
+  font-weight: 900;
+  color: #0f766e;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.tier-toggle-label input[type="checkbox"] {
+  width: auto;
+  cursor: pointer;
+}
+
+.tier-inputs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+label {
+  display: block;
+  font-size: 10px;
+  font-weight: 900;
+  color: #47788c;
+  margin-bottom: 2px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 6px;
+  border: 2px solid #d7eef3;
+  border-radius: 8px;
+  outline: none;
+  font-size: 13px;
+  background: white;
+  font-family: inherit;
+}
+
+textarea {
+  resize: none !important;
+  height: 160px;
+  line-height: 1.4;
+}
+
+.input-group-list { grid-column: 1 / span 2; }
+
+.raffle-title-input {
+  width: 100%;
+  max-width: 560px;
+  margin: 8px auto 0;
+  display: block;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 900;
+  padding: 8px 10px;
+  border-style: dashed;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.actions .btn {
+  flex: 1;
+  min-width: 100px;
+}
+
+.btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-weight: 900;
+  font-size: 12px;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.2s;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.spin-button {
+  width: 100%;
+  padding: 12px;
+  font-size: 15px;
+}
+
+.primary {
+  background: var(--theme-btn-primary-bg);
+  color: white;
+  box-shadow: 0 4px 10px rgba(8, 113, 157, 0.25);
+}
+
+.soft {
+  background: #e8fbfe;
+  color: #12617e;
+  border: 1px solid #b9e9f1;
+}
+
+.danger {
+  background: #fff0f2;
+  color: #bd3047;
+  border: 1px solid #ffd0d7;
+}
+
+.reset-controls {
+  margin-top: 8px;
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+
+.reset-controls .btn {
+  font-size: 11px;
+  padding: 6px;
+  flex: 1;
+}
+
+.participants-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  margin-bottom: 6px;
+}
+
+.badge {
+  background: #e3faff;
+  border: 1px solid #b9e9f1;
+  border-radius: 50px;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 900;
+  color: #12617e;
+  display: inline-block;
+}
+
+.people {
+  max-height: 250px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.person {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.pname {
+  padding: 5px 8px;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  background: rgba(127, 127, 127, 0.08);
+  word-break: break-word;
+}
+
+.person.eliminated {
+  opacity: 0.6;
+  background-color: #fff0f2;
+  border-radius: 6px;
+  padding-right: 6px;
+}
+
+.person.eliminated .pname {
+  text-decoration: line-through;
+  color: #bd3047;
+}
+
+.person .cross-mark {
+  color: var(--rojo);
+  font-weight: bold;
+  font-size: 12px;
+  padding-right: 4px;
+}
+
+.wheel-area {
+  text-align: center;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wheel-box {
+  position: relative;
+  width: min(85vw, var(--wheel-max-width));
+  height: min(85vw, var(--wheel-max-width));
+  aspect-ratio: 1 / 1;
+  margin: 10px auto 15px;
+  flex-shrink: 0;
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  box-shadow: 0 6px 12px rgba(7, 82, 127, 0.2);
+  cursor: pointer;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform-origin: center center;
+  -webkit-transform-origin: center center;
+  will-change: transform;
+}
+
+.pointer {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: -2px;
+  transform: translateX(-50%);
+  -webkit-transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 24px solid var(--theme-title-color);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+  pointer-events: none;
+}
+
+.wheel-center {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  -webkit-transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: white;
+  border: 4px solid var(--theme-wheel-stroke);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+
+.wheel-center::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--theme-header-border), white);
+}
+
+.status {
+  width: 100%;
+  margin: 8px auto;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--celeste-claro);
+  border: 1px solid #b9e9f1;
+  font-weight: 800;
+  font-size: 11px;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.right-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.history {
+  position: relative;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #b9e9f1;
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 10px 30px rgba(7, 82, 127, 0.08);
+}
+
+.history h2 {
+  font-size: 15px;
+  margin-top: 0;
+  margin-bottom: 8px;
+  color: var(--theme-title-color);
+}
+
+.history-list {
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.history-item {
+  padding: 6px 8px;
+  border-left: 3px solid var(--rojo);
+  background: #fff0f2;
+  border-radius: 4px;
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.history-item.tier {
+  border-left-color: var(--dorado);
+  background: #fef3c7;
+}
+
+.history-item.match {
+  border-left-color: var(--celeste);
+  background: var(--celeste-claro);
+}
+
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(6, 54, 83, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  place-items: center;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.overlay.show { display: grid; }
+
+.victory {
+  width: min(92vw, 440px);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: white;
+  border: 3px solid #5bd5e3;
+  border-radius: 20px;
+  padding: 16px 12px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  margin: auto;
+}
+
+.victory.eliminated-modal { border-color: var(--rojo); }
+.victory.tier-modal { border-color: var(--dorado); }
+
+.modal-raffle {
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.75;
+  margin-bottom: 6px;
+  word-break: break-word;
+}
+.modal-raffle:empty { display: none; }
+
+.victory-gif-container {
+  width: 100%;
+  max-width: 320px;
+  height: 180px;
+  margin: 0 auto 10px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+  position: relative;
+  display: block;
+}
+
+.victory-gif-container iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+  object-fit: cover;
+  transform: scale(1.15);
+  -webkit-transform: scale(1.15);
+}
+
+.victory h2 {
+  margin: 0;
+  color: var(--azul);
+  font-size: 20px;
+}
+
+.victory.eliminated-modal h2 { color: var(--rojo); }
+.victory.tier-modal h2 { color: #b45309; }
+
+.winner-name {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--theme-title-color);
+  margin: 8px 0 12px 0;
+  padding: 12px;
+  background: #e8fbff;
+  border-radius: 12px;
+  border: 2px dashed #65d9e7;
+  word-break: break-word;
+}
+
+.winner-name.eliminated-box {
+  background: #fff0f2;
+  border-color: #ffd0d7;
+  color: #bd3047;
+}
+
+.winner-name.tier-box {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.break-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.break-wheels-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.break-bottom {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 800px) {
+  .break-wheels-grid, .break-bottom { grid-template-columns: 1fr; }
+}
+
+.keyboard-shortcuts-card {
+  display: none;
+  background: #ffffff;
+  border: 1px solid #bce9f1;
+  border-left: 4px solid var(--theme-header-border);
+  border-radius: 16px;
+  padding: 12px;
+  box-shadow: 0 10px 30px rgba(7, 82, 127, 0.08);
+}
+
+.shortcuts-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--theme-title-color);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shortcuts-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shortcut-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--azul);
+  font-weight: 600;
+}
+
+.shortcut-item kbd {
+  background: #f0fbfe;
+  border: 1px solid #bce9f1;
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  color: var(--theme-title-color);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 7px;
+  min-width: 26px;
+  text-align: center;
+}
+
+footer.footer-credits {
+  background: rgba(255, 255, 255, 0.95);
+  border-top: 2px solid var(--theme-header-border);
+  margin-top: 30px;
+  padding: 24px 16px;
+  text-align: center;
+  box-shadow: 0 -5px 25px rgba(0, 70, 100, 0.05);
+}
+
+.footer-credits-container {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--theme-title-color);
+}
+
+.footer-credits p { margin: 0; }
+
+.footer-credits a {
+  color: var(--azul);
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.footer-credits .btn-donate {
+  display: inline-block;
+  background: linear-gradient(135deg, #009ee3, #007eba);
+  color: white !important;
+  text-decoration: none !important;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 900;
+  font-size: 12px;
+  margin-left: 6px;
+  box-shadow: 0 3px 8px rgba(0, 158, 227, 0.3);
+  transition: transform 0.1s;
+}
+
+.footer-credits .btn-donate:active { transform: scale(0.95); }
+
+.footer-copyright {
+  font-size: 11px;
+  color: #678b99;
+  margin-top: 8px !important;
+}
+
+@media (orientation: landscape) and (max-width: 949px) {
+  .layout-3col {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .order-wheel { grid-column: 1; grid-row: 1; }
+  .order-sidebar { grid-column: 2; grid-row: 1; }
+  .order-config { grid-column: 1 / span 2; grid-row: 2; }
+  .wheel-box {
+    width: min(70vh, 420px);
+    height: min(70vh, 420px);
+  }
+}
+
+@media (min-width: 950px) {
+  .keyboard-shortcuts-card { display: block; }
+
+  .layout-3col {
+    display: grid;
+    grid-template-columns: 320px 1fr 300px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .order-config { order: 1; }
+  .order-wheel { order: 2; }
+  .order-sidebar { order: 3; }
+
+  .layout-3col.hide-participants { grid-template-columns: 1fr 320px; }
+
+  .people { max-height: 420px; }
+  .history-list { max-height: 280px; }
+
+  .pointer {
+    border-left-width: 18px;
+    border-right-width: 18px;
+    border-top-width: 32px;
+  }
+
+  .wheel-center {
+    width: 60px;
+    height: 60px;
+    border-width: 6px;
+  }
+}
+
+/* ============ MODO DIBU.CARDS (negro, azul eléctrico, celeste y dorado) ============ */
+[data-theme="dibu"] {
+  --theme-bg-gradient:
+    radial-gradient(ellipse at 50% -8%, rgba(36,150,255,.45) 0%, rgba(36,150,255,.12) 35%, transparent 60%),
+    radial-gradient(circle at 92% 95%, rgba(245,197,66,.14) 0%, transparent 35%),
+    radial-gradient(circle at 5% 70%, rgba(92,200,255,.10) 0%, transparent 35%),
+    linear-gradient(165deg, #02050d 0%, #061529 55%, #02060f 100%);
+  --theme-header-border: #f5c542;
+  --theme-title-color: #ffffff;
+  --theme-subtitle-color: #5cc8ff;
+  --theme-tab-active-bg: linear-gradient(135deg, #2aa8ff, #0a3d8f);
+  --theme-btn-primary-bg: linear-gradient(135deg, #2aa8ff, #0b4fb3);
+  --theme-wheel-stroke: #f5c542;
+  --theme-wheel-slice-even: #1f8fff;
+  --theme-wheel-slice-odd: #050b18;
+  --theme-wheel-text-even: #ffffff;
+  --theme-wheel-text-odd: #ffffff;
+  --theme-wheel-palette: ;
+  --theme-wheel-text-stroke: ;
+  --theme-wheel-empty: #0a1830;
+  --azul: #bfe6ff;
+  --rojo: #ff6b7d;
+  --celeste-claro: rgba(31,143,255,.16);
+}
+
+html[data-theme="dibu"],
+[data-theme="dibu"] body { background-color: #02050d; background-attachment: fixed; }
+
+[data-theme="dibu"] header {
+  background: linear-gradient(180deg, rgba(4,12,28,.97), rgba(3,8,20,.95));
+  border-bottom: 4px solid #f5c542;
+  box-shadow: 0 6px 30px rgba(31,143,255,.35), 0 2px 0 rgba(245,197,66,.4);
+}
+[data-theme="dibu"] .title { text-shadow: 0 0 14px rgba(42,168,255,.8); letter-spacing: .5px; }
+[data-theme="dibu"] .title::before { content: "👑 "; }
+[data-theme="dibu"] .subtitle { text-shadow: 0 0 8px rgba(92,200,255,.6); }
+[data-theme="dibu"] .logo-title img {
+  width: 50px; height: 50px; object-fit: cover; border-radius: 50%;
+  border: 2px solid #f5c542; box-shadow: 0 0 14px rgba(42,168,255,.85);
+}
+[data-theme="dibu"] .flag { background: #071a36; border: 2px solid #f5c542; }
+[data-theme="dibu"] .theme-selector select { background: #071a36; color: #fff; border-color: #f5c542; }
+
+[data-theme="dibu"] .tab { background: #07142b; border-color: #1e4a85; color: #bfe6ff; }
+[data-theme="dibu"] .tab.active {
+  color: #fff; border-color: #f5c542;
+  box-shadow: 0 0 16px rgba(42,168,255,.65);
+}
+
+[data-theme="dibu"] .card,
+[data-theme="dibu"] .history,
+[data-theme="dibu"] .live-clock-card,
+[data-theme="dibu"] .keyboard-shortcuts-card {
+  background: rgba(7,18,40,.88);
+  border: 1px solid rgba(63,182,255,.38);
+  box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 22px rgba(31,143,255,.16);
+}
+[data-theme="dibu"] .keyboard-shortcuts-card { border-left: 4px solid #f5c542; }
+[data-theme="dibu"] .live-clock-card { color: #bfe6ff; }
+[data-theme="dibu"] .card h2,
+[data-theme="dibu"] .history h2 { color: #ffffff; text-shadow: 0 0 10px rgba(42,168,255,.5); }
+[data-theme="dibu"] label { color: #8ccfff; }
+
+[data-theme="dibu"] input,
+[data-theme="dibu"] select,
+[data-theme="dibu"] textarea { background: #0a1830; color: #ffffff; border-color: #1e4a85; }
+[data-theme="dibu"] input:focus,
+[data-theme="dibu"] select:focus,
+[data-theme="dibu"] textarea:focus { border-color: #f5c542; box-shadow: 0 0 10px rgba(245,197,66,.35); }
+[data-theme="dibu"] input::placeholder,
+[data-theme="dibu"] textarea::placeholder { color: #5f86b3; }
+[data-theme="dibu"] select option { background: #0a1830; color: #ffffff; }
+[data-theme="dibu"] .status,
+[data-theme="dibu"] .badge {
+  background: rgba(31,143,255,.14); border-color: rgba(63,182,255,.4); color: #e8f4ff;
+}
+[data-theme="dibu"] .tier-section { background: rgba(245,197,66,.08); border-color: #f5c542; }
+[data-theme="dibu"] .tier-toggle-label { color: #f5c542; }
+
+[data-theme="dibu"] .primary {
+  border: 1px solid #f5c542; text-shadow: 0 1px 2px rgba(0,0,0,.5);
+  box-shadow: 0 0 14px rgba(42,168,255,.55);
+}
+[data-theme="dibu"] .spin-button { animation: dibuPulse 2.4s ease-in-out infinite; }
+[data-theme="dibu"] .spin-button:disabled { animation: none; }
+@keyframes dibuPulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(42,168,255,.45), 0 0 0 0 rgba(245,197,66,0); }
+  50%      { box-shadow: 0 0 26px rgba(42,168,255,.9), 0 0 0 3px rgba(245,197,66,.35); }
+}
+[data-theme="dibu"] .soft { background: rgba(31,143,255,.14); color: #bfe6ff; border: 1px solid rgba(63,182,255,.4); }
+[data-theme="dibu"] .danger { background: rgba(255,107,125,.12); color: #ff9aa7; border: 1px solid rgba(255,107,125,.4); }
+
+[data-theme="dibu"] canvas {
+  box-shadow: 0 0 0 4px #f5c542, 0 0 35px rgba(30,144,255,.75), 0 0 70px rgba(30,144,255,.35);
+}
+[data-theme="dibu"] .pointer { border-top-color: #f5c542; }
+[data-theme="dibu"] .wheel-center { background: #05101f; border-color: #f5c542; box-shadow: 0 0 16px rgba(245,197,66,.6); }
+[data-theme="dibu"] .wheel-center::after { background: radial-gradient(circle, #ffffff, #f5c542); }
+
+[data-theme="dibu"] .person.eliminated { background: rgba(255,107,125,.12); }
+[data-theme="dibu"] .person.eliminated .pname { color: #ff8a97; }
+[data-theme="dibu"] .history-item { background: rgba(255,107,125,.12); color: #e8f4ff; }
+[data-theme="dibu"] .history-item.tier { background: rgba(245,197,66,.14); border-left-color: #f5c542; }
+[data-theme="dibu"] .history-item.match { background: rgba(31,143,255,.16); border-left-color: #5cc8ff; }
+[data-theme="dibu"] .shortcut-item kbd { background: #0a1830; border-color: #1e4a85; color: #f5c542; }
+
+[data-theme="dibu"] .victory {
+  background: #07142b; border-color: #f5c542;
+  box-shadow: 0 0 40px rgba(31,143,255,.6), 0 20px 60px rgba(0,0,0,.6);
+}
+[data-theme="dibu"] .victory h2,
+[data-theme="dibu"] .victory.tier-modal h2 { color: #f5c542; text-shadow: 0 0 12px rgba(245,197,66,.5); }
+[data-theme="dibu"] .victory.eliminated-modal { border-color: #ff6b7d; }
+[data-theme="dibu"] .victory.eliminated-modal h2 { color: #ff6b7d; text-shadow: none; }
+[data-theme="dibu"] .winner-name { background: rgba(31,143,255,.14); border-color: #5cc8ff; color: #ffffff; }
+[data-theme="dibu"] .winner-name.tier-box { background: rgba(245,197,66,.1); border-color: #f5c542; color: #ffe08a; }
+[data-theme="dibu"] .winner-name.eliminated-box { background: rgba(255,107,125,.1); border-color: #ff6b7d; color: #ff9aa7; }
+[data-theme="dibu"] .winner-name small { color: #bfe6ff !important; }
+
+[data-theme="dibu"] footer.footer-credits { background: rgba(3,8,20,.96); border-top: 3px solid #f5c542; }
+[data-theme="dibu"] .footer-credits-container { color: #bfe6ff; }
+[data-theme="dibu"] .footer-credits a { color: #5cc8ff; }
+[data-theme="dibu"] .footer-copyright { color: #7fa3c9; }
+
+/* ============ MODO GUTI CARDS (negro, rojo y blanco) ============ */
+[data-theme="guti"] {
+  --theme-bg-gradient:
+    radial-gradient(ellipse at 50% -10%, rgba(238,58,44,.50) 0%, rgba(238,58,44,.14) 35%, transparent 62%),
+    radial-gradient(circle at 95% 92%, rgba(238,58,44,.18) 0%, transparent 38%),
+    radial-gradient(circle at 4% 65%, rgba(255,255,255,.06) 0%, transparent 32%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0 2px, transparent 2px 18px),
+    linear-gradient(165deg, #050505 0%, #140505 55%, #050505 100%);
+  --theme-header-border: #ee3a2c;
+  --theme-title-color: #ffffff;
+  --theme-subtitle-color: #ff6a5c;
+  --theme-tab-active-bg: linear-gradient(135deg, #ee3a2c, #9a1409);
+  --theme-btn-primary-bg: linear-gradient(135deg, #ee3a2c, #a3160b);
+  --theme-wheel-stroke: #ffffff;
+  --theme-wheel-slice-even: rgba(232,40,28,.68);
+  --theme-wheel-slice-odd: rgba(8,8,8,.60);
+  --theme-wheel-text-even: #ffffff;
+  --theme-wheel-text-odd: #ffffff;
+  --theme-wheel-palette: ;
+  --theme-wheel-text-stroke: rgba(0,0,0,.85);
+  --theme-wheel-empty: rgba(10,10,10,.85);
+  --azul: #ffd9d5;
+  --rojo: #ff6a5c;
+  --celeste-claro: rgba(238,58,44,.16);
+}
+html[data-theme="guti"],
+[data-theme="guti"] body { background-color: #050505; background-attachment: fixed; }
+
+[data-theme="guti"] .wheel-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #0a0a0a url("gutic.png") 51.1% 50% / auto 112% no-repeat;
+  filter: blur(7px);
+  clip-path: circle(45.5% at 50% 50%);
+}
+
+[data-theme="guti"] header {
+  background: linear-gradient(180deg, rgba(14,6,6,.97), rgba(5,5,5,.95));
+  border-bottom: 4px solid #ee3a2c;
+  box-shadow: 0 6px 30px rgba(238,58,44,.35), 0 2px 0 rgba(255,255,255,.25);
+}
+[data-theme="guti"] .title { text-shadow: 0 0 14px rgba(238,58,44,.85); letter-spacing: .5px; }
+[data-theme="guti"] .title::before { content: "🐓 "; }
+[data-theme="guti"] .subtitle { text-shadow: 0 0 8px rgba(238,58,44,.6); }
+[data-theme="guti"] .logo-title img {
+  width: 54px; height: 54px; object-fit: cover; object-position: 51% 50%;
+  border-radius: 50%; background: #0a0a0a;
+  border: 2px solid #ee3a2c; box-shadow: 0 0 14px rgba(238,58,44,.85);
+}
+[data-theme="guti"] .flag { background: #1a0606; border: 2px solid #ee3a2c; }
+[data-theme="guti"] .theme-selector select { background: #1a0909; color: #fff; border-color: #ee3a2c; }
+
+[data-theme="guti"] .tab { background: #140707; border-color: #5a1a14; color: #ffd9d5; }
+[data-theme="guti"] .tab.active { color: #fff; border-color: #ffffff; box-shadow: 0 0 16px rgba(238,58,44,.7); }
+
+[data-theme="guti"] .card,
+[data-theme="guti"] .history,
+[data-theme="guti"] .live-clock-card,
+[data-theme="guti"] .keyboard-shortcuts-card {
+  background: rgba(16,8,8,.88);
+  border: 1px solid rgba(238,58,44,.38);
+  box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 22px rgba(238,58,44,.16);
+}
+[data-theme="guti"] #breakPrizesConfigCard,
+[data-theme="guti"] #breakPeopleConfigCard { border-color: rgba(238,58,44,.38) !important; }
+[data-theme="guti"] .keyboard-shortcuts-card { border-left: 4px solid #ee3a2c; }
+[data-theme="guti"] .live-clock-card { color: #ffd9d5; }
+[data-theme="guti"] .card h2,
+[data-theme="guti"] .history h2 { color: #fff; text-shadow: 0 0 10px rgba(238,58,44,.5); }
+[data-theme="guti"] label { color: #ff9a90; }
+
+[data-theme="guti"] input,
+[data-theme="guti"] select,
+[data-theme="guti"] textarea { background: #160a0a; color: #fff; border-color: #5a1a14; }
+[data-theme="guti"] input:focus,
+[data-theme="guti"] select:focus,
+[data-theme="guti"] textarea:focus { border-color: #ee3a2c; box-shadow: 0 0 10px rgba(238,58,44,.4); }
+[data-theme="guti"] input::placeholder,
+[data-theme="guti"] textarea::placeholder { color: #8a5a55; }
+[data-theme="guti"] select option { background: #160a0a; color: #fff; }
+[data-theme="guti"] .status,
+[data-theme="guti"] .badge { background: rgba(238,58,44,.14); border-color: rgba(238,58,44,.4); color: #fff; }
+[data-theme="guti"] .tier-section { background: rgba(255,255,255,.05); border-color: #ee3a2c; }
+[data-theme="guti"] .tier-toggle-label { color: #ff8a7e; }
+
+[data-theme="guti"] .primary {
+  border: 1px solid rgba(255,255,255,.7); text-shadow: 0 1px 2px rgba(0,0,0,.5);
+  box-shadow: 0 0 14px rgba(238,58,44,.55);
+}
+[data-theme="guti"] .spin-button { animation: gutiPulse 2.4s ease-in-out infinite; }
+[data-theme="guti"] .spin-button:disabled { animation: none; }
+@keyframes gutiPulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(238,58,44,.45), 0 0 0 0 rgba(255,255,255,0); }
+  50%      { box-shadow: 0 0 26px rgba(238,58,44,.95), 0 0 0 3px rgba(255,255,255,.3); }
+}
+[data-theme="guti"] .soft { background: rgba(255,255,255,.07); color: #ffe3e0; border: 1px solid rgba(255,255,255,.25); }
+[data-theme="guti"] .danger { background: rgba(238,58,44,.15); color: #ff9d93; border: 1px solid rgba(238,58,44,.45); }
+
+[data-theme="guti"] canvas {
+  box-shadow: 0 0 0 4px #ee3a2c, 0 0 35px rgba(238,58,44,.7), 0 0 70px rgba(238,58,44,.3);
+}
+[data-theme="guti"] .pointer { border-top-color: #ffffff; filter: drop-shadow(0 0 6px rgba(238,58,44,.95)); }
+[data-theme="guti"] .wheel-center { background: #0a0a0a; border-color: #ffffff; box-shadow: 0 0 16px rgba(238,58,44,.8); }
+[data-theme="guti"] .wheel-center::after { background: radial-gradient(circle, #ffffff, #ee3a2c); }
+
+[data-theme="guti"] .person.eliminated { background: rgba(238,58,44,.12); }
+[data-theme="guti"] .person.eliminated .pname { color: #ff8a7e; }
+[data-theme="guti"] .history-item { background: rgba(238,58,44,.12); color: #ffe3e0; border-left-color: #ee3a2c; }
+[data-theme="guti"] .history-item.tier { background: rgba(255,255,255,.10); border-left-color: #ffffff; }
+[data-theme="guti"] .history-item.match { background: rgba(255,255,255,.07); border-left-color: #ff6a5c; }
+[data-theme="guti"] .shortcut-item kbd { background: #160a0a; border-color: #5a1a14; color: #ff6a5c; }
+
+[data-theme="guti"] .overlay { background: rgba(0,0,0,.8); }
+[data-theme="guti"] .victory {
+  background: #120707; border-color: #ee3a2c;
+  box-shadow: 0 0 40px rgba(238,58,44,.55), 0 20px 60px rgba(0,0,0,.6);
+}
+[data-theme="guti"] .victory h2,
+[data-theme="guti"] .victory.tier-modal h2 { color: #fff; text-shadow: 0 0 12px rgba(238,58,44,.7); }
+[data-theme="guti"] .victory.tier-modal { border-color: #ffffff; }
+[data-theme="guti"] .victory.eliminated-modal { border-color: #777; }
+[data-theme="guti"] .victory.eliminated-modal h2 { color: #cfcfcf; text-shadow: none; }
+[data-theme="guti"] .winner-name { background: rgba(238,58,44,.14); border-color: #ee3a2c; color: #fff; }
+[data-theme="guti"] .winner-name.tier-box { background: rgba(255,255,255,.08); border-color: #fff; color: #fff; }
+[data-theme="guti"] .winner-name.eliminated-box { background: rgba(255,255,255,.05); border-color: #777; color: #cfcfcf; }
+[data-theme="guti"] .winner-name small { color: #ffe3e0 !important; }
+
+[data-theme="guti"] footer.footer-credits { background: rgba(5,5,5,.96); border-top: 3px solid #ee3a2c; }
+[data-theme="guti"] .footer-credits-container { color: #ffe3e0; }
+[data-theme="guti"] .footer-credits a { color: #ff6a5c; }
+[data-theme="guti"] .footer-copyright { color: #b08a85; }
+</style>
+</head>
+
+
+<body>
+
+<header>
+    <div class="logo-title">
+        <img id="headerLogo" src="gutic.png" alt="Logo" onerror="this.style.display='none'">
+        <div>
+            <div class="title" id="mainHeaderTitle">Ruleta de Guti Cards</div>
+            <div class="subtitle">De Guti.cards</div>
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="theme-selector">
+            <select id="themeSelect" onchange="applyTheme(this.value)">
+                <option value="guti" selected>🐓 Modo Guti Cards</option>
+                <option value="tcg">⚫⚪ Modo TCG</option>
+                <option value="buda">🧘 Modo Buda</option>
+                <option value="dibu">🧤 Modo Dibu.Cards</option>
+                <option value="neutro">🎨 Modo neutro</option>
+            </select>
+        </div>
+        <div class="flag">🇦🇷</div>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="tabs">
+        <button class="tab active" data-mode="first">🥇 Primer número</button>
+        <button class="tab" data-mode="last">🏆 Último número en pie</button>
+        <button class="tab" data-mode="break">🔥 Modo Break</button>
+    </div>
+
+    <div class="live-clock-card">
+        📅 <span id="liveClockDate">--/--/----</span> | 🕒 <span id="liveClockTime">--:--:--</span> (ARG)
+    </div>
+
+    <section id="first" class="mode active">
+        <div class="layout-3col" id="layoutFirst">
+
+            <div class="card order-wheel">
+                <div class="wheel-area">
+                    <div style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+                        <h2>🥇 Primer número que sale</h2>
+                        <button class="btn soft" id="btnShowFirst" style="display:none;" onclick="toggleParticipants('first')">👁️ Mostrar participantes</button>
+                    </div>
+
+                    <input type="text" class="raffle-title-input" maxlength="80" placeholder="✏️ Título del sorteo (ej: Sobre de 3 cartas)" oninput="setRaffleTitle(this.value, this)">
+
+                    <div class="wheel-box">
+                        <div class="pointer"></div>
+                        <canvas id="wheelFirst" onclick="spinRoulette('first')"></canvas>
+                        <div class="wheel-center" onclick="spinRoulette('first')"></div>
+                    </div>
+
+                    <button id="firstSpin" class="btn primary spin-button" onclick="spinRoulette('first')">
+                        🎯 GIRAR PARA ELEGIR GANADOR
+                    </button>
+
+                    <div class="reset-controls">
+                        <button class="btn danger" onclick="resetWheelOnly('first')">🔄 Reiniciar ruleta</button>
+                        <button class="btn danger" onclick="resetWheelFromZero('first')">⚠️ Reiniciar de 0</button>
+                    </div>
+
+                    <div id="firstStatus" class="status">Preparado. <strong>¡Mucha suerte!</strong></div>
+                </div>
+            </div>
+
+            <div class="right-sidebar order-sidebar">
+                <div class="history">
+                    <h2>📋 Resultados / Tiers</h2>
+                    <div id="firstHistory" class="history-list"></div>
+                    <div class="actions" style="margin-top:8px;">
+                        <button class="btn soft" style="font-size:11px; padding:6px; width:100%;" onclick="copyList('first', this)">📋 Copiar lista</button>
+                    </div>
+                </div>
+
+                <div class="keyboard-shortcuts-card">
+                    <div class="shortcuts-title">⌨️ Atajos de teclado</div>
+                    <div class="shortcuts-grid">
+                        <div class="shortcut-item"><kbd>Espacio</kbd><span>Girar / Cerrar cartel</span></div>
+                        <div class="shortcut-item"><kbd>R</kbd><span>Reiniciar ruleta</span></div>
+                        <div class="shortcut-item"><kbd>O</kbd><span>Ocultar / Mostrar lista</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-participants order-config">
+                <h2>⚙️ Configuración</h2>
+                <div class="controls">
+
+                    <div class="input-group-list">
+                        <label>📋 Lista de participantes (en vivo):</label>
+                        <textarea id="firstPasteArea" placeholder="⬇ Escriba o pegue su lista&#10;Jugador 1&#10;Jugador 2&#10;Jugador 3" oninput="liveUpdateFromPaste('first')"></textarea>
+                    </div>
+
+                    <div>
+                        <label>Tamaño Ruleta</label>
+                        <select id="firstWheelSize" onchange="changeWheelSize(this.value)">
+                            <option value="320px">Pequeño</option>
+                            <option value="440px" selected>Normal</option>
+                            <option value="580px">Grande</option>
+                            <option value="720px">Gigante</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Duración del giro</label>
+                        <select id="firstSpinDuration" onchange="updateSpinDuration(this.value)">
+                            <option value="1">1 segundo</option>
+                            <option value="2">2 segundos</option>
+                            <option value="3" selected>3 segundos</option>
+                            <option value="4">4 segundos</option>
+                            <option value="5">5 segundos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Estado</label>
+                        <span id="firstBadge" class="badge">0 activos</span>
+                    </div>
+
+                    <div class="tier-section">
+                        <div class="tier-header">
+                            <label class="tier-toggle-label">
+                                <input type="checkbox" id="firstTierModeActive" onchange="toggleTierMode('first', this.checked)">
+                                🏆 Modo Tier (Elimina al salir)
+                            </label>
+                        </div>
+                        <div id="firstTierConfigContainer" style="display:none;" class="tier-inputs-grid">
+                            <div>
+                                <label>Cant. Tiers (1-100):</label>
+                                <input type="number" id="firstTierCount" min="1" max="100" value="3" onchange="updateTierConfig('first')">
+                            </div>
+                            <div>
+                                <label>Orden:</label>
+                                <select id="firstTierOrder" onchange="updateTierConfig('first')">
+                                    <option value="asc">Ascendente (1º ➔ Xº)</option>
+                                    <option value="desc">Descendente (Xº ➔ 1º)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="actions">
+                    <button class="btn soft" onclick="toggleParticipants('first')">👁️ Ocultar participantes</button>
+                    <button class="btn soft" onclick="clearNames('first')">Limpiar</button>
+                </div>
+
+                <div class="participants-header">
+                    <h2 style="font-size:15px">👥 Participantes</h2>
+                </div>
+
+                <div id="firstPeople" class="people"></div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="last" class="mode">
+        <div class="layout-3col" id="layoutLast">
+
+            <div class="card order-wheel">
+                <div class="wheel-area">
+                    <div style="width: 100%; display: flex; justify-content: space-between; align-items: center;">
+                        <h2>🏆 Último número en pie</h2>
+                        <button class="btn soft" id="btnShowLast" style="display:none;" onclick="toggleParticipants('last')">👁️ Mostrar participantes</button>
+                    </div>
+
+                    <input type="text" class="raffle-title-input" maxlength="80" placeholder="✏️ Título del sorteo (ej: Sobre de 3 cartas)" oninput="setRaffleTitle(this.value, this)">
+
+                    <div class="wheel-box">
+                        <div class="pointer"></div>
+                        <canvas id="wheelLast" onclick="spinRoulette('last')"></canvas>
+                        <div class="wheel-center" onclick="spinRoulette('last')"></div>
+                    </div>
+
+                    <button id="lastSpin" class="btn primary spin-button" onclick="spinRoulette('last')">
+                        🎯 GIRAR Y ELIMINAR
+                    </button>
+
+                    <div class="reset-controls">
+                        <button class="btn danger" onclick="resetWheelOnly('last')">🔄 Reiniciar ruleta</button>
+                        <button class="btn danger" onclick="resetWheelFromZero('last')">⚠️ Reiniciar de 0</button>
+                    </div>
+
+                    <div id="lastStatus" class="status">Cada giro elimina un participante. <strong>El último gana.</strong></div>
+                </div>
+            </div>
+
+            <div class="right-sidebar order-sidebar">
+                <div class="history">
+                    <h2>📋 Eliminados / Tiers</h2>
+                    <div id="lastHistory" class="history-list"></div>
+                    <div class="actions" style="margin-top:8px;">
+                        <button class="btn soft" style="font-size:11px; padding:6px;" onclick="undoLast()">↩️ Deshacer último eliminado</button>
+                        <button class="btn soft" style="font-size:11px; padding:6px;" onclick="copyList('last', this)">📋 Copiar lista</button>
+                    </div>
+                </div>
+
+                <div class="keyboard-shortcuts-card">
+                    <div class="shortcuts-title">⌨️ Atajos de teclado</div>
+                    <div class="shortcuts-grid">
+                        <div class="shortcut-item"><kbd>Espacio</kbd><span>Girar / Cerrar cartel</span></div>
+                        <div class="shortcut-item"><kbd>R</kbd><span>Reiniciar ruleta</span></div>
+                        <div class="shortcut-item"><kbd>V</kbd><span>Deshacer eliminado</span></div>
+                        <div class="shortcut-item"><kbd>O</kbd><span>Ocultar / Mostrar lista</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-participants order-config">
+                <h2>⚙️ Configuración</h2>
+                <div class="controls">
+
+                    <div class="input-group-list">
+                        <label>📋 Lista de participantes (en vivo):</label>
+                        <textarea id="lastPasteArea" placeholder="⬇ Escriba o pegue su lista&#10;Jugador 1&#10;Jugador 2&#10;Jugador 3" oninput="liveUpdateFromPaste('last')"></textarea>
+                    </div>
+
+                    <div>
+                        <label>Tamaño Ruleta</label>
+                        <select id="lastWheelSize" onchange="changeWheelSize(this.value)">
+                            <option value="320px">Pequeño</option>
+                            <option value="440px" selected>Normal</option>
+                            <option value="580px">Grande</option>
+                            <option value="720px">Gigante</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Duración del giro</label>
+                        <select id="lastSpinDuration" onchange="updateSpinDuration(this.value)">
+                            <option value="1">1 segundo</option>
+                            <option value="2">2 segundos</option>
+                            <option value="3" selected>3 segundos</option>
+                            <option value="4">4 segundos</option>
+                            <option value="5">5 segundos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Estado</label>
+                        <span id="lastBadge" class="badge">0 activos</span>
+                    </div>
+
+                    <div class="tier-section">
+                        <div class="tier-header">
+                            <label class="tier-toggle-label">
+                                <input type="checkbox" id="lastTierModeActive" onchange="toggleTierMode('last', this.checked)">
+                                🏆 Modo Tier / Podio
+                            </label>
+                        </div>
+                        <div id="lastTierConfigContainer" style="display:none; margin-top:6px;">
+                            <label>Cant. Tiers (1-100):</label>
+                            <input type="number" id="lastTierCount" min="1" max="100" value="3" onchange="updateTierConfig('last')">
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="actions">
+                    <button class="btn soft" onclick="toggleParticipants('last')">👁️ Ocultar participantes</button>
+                    <button class="btn soft" onclick="clearNames('last')">Limpiar</button>
+                </div>
+
+                <div class="participants-header">
+                    <h2 style="font-size:15px">👥 Participantes</h2>
+                </div>
+
+                <div id="lastPeople" class="people"></div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <section id="break" class="mode">
+        <div class="break-layout">
+
+            <div style="text-align:center; margin-bottom: 8px;">
+                <button id="breakBothSpin" class="btn primary spin-button" style="max-width: 400px;" onclick="spinBreakSimultaneous()">
+                    🎯 GIRAR AMBAS RULETAS
+                </button>
+                <input type="text" class="raffle-title-input" maxlength="80" placeholder="✏️ Título del sorteo (ej: Break de sobres)" oninput="setRaffleTitle(this.value, this)">
+            </div>
+
+            <div class="break-wheels-grid">
+
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <h2>🎁 Ruleta 1: Premios / Ítems</h2>
+                        <button class="btn soft" id="btnShowBreakPrizes" style="display:none;" onclick="toggleBreakParticipants('prizes')">👁️ Mostrar</button>
+                    </div>
+
+                    <div class="wheel-area">
+                        <div class="wheel-box">
+                            <div class="pointer"></div>
+                            <canvas id="wheelBreakPrizes" onclick="spinBreakSimultaneous()"></canvas>
+                            <div class="wheel-center" onclick="spinBreakSimultaneous()"></div>
+                        </div>
+                        <div id="breakPrizesStatus" class="status">Añade elementos abajo.</div>
+                    </div>
+
+                    <div id="breakPrizesConfigCard" class="card card-participants" style="margin-top: 12px; box-shadow:none; border: 1px solid #d7eef3;">
+                        <h2>⚙️ Configuración Premios</h2>
+                        <div class="controls">
+
+                            <div class="input-group-list">
+                                <label>📋 Lista de premios (en vivo):</label>
+                                <textarea id="breakPrizesPasteArea" placeholder="⬇ Escriba o pegue su lista&#10;Premio 1&#10;Premio 2&#10;Premio 3" oninput="liveUpdateBreakFromPaste('prizes')"></textarea>
+                            </div>
+
+                            <div>
+                                <label>Tamaño</label>
+                                <select id="breakPrizesWheelSize" onchange="changeWheelSize(this.value)">
+                                    <option value="320px">Pequeño</option>
+                                    <option value="440px" selected>Normal</option>
+                                    <option value="580px">Grande</option>
+                                    <option value="720px">Gigante</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Duración del giro</label>
+                                <select id="breakPrizesSpinDuration" onchange="updateSpinDuration(this.value)">
+                                    <option value="1">1 segundo</option>
+                                    <option value="2">2 segundos</option>
+                                    <option value="3" selected>3 segundos</option>
+                                    <option value="4">4 segundos</option>
+                                    <option value="5">5 segundos</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Estado</label>
+                                <span id="breakPrizesBadge" class="badge">0 activos</span>
+                            </div>
+                        </div>
+
+                        <div class="actions">
+                            <button class="btn soft" onclick="toggleBreakParticipants('prizes')">👁️ Ocultar</button>
+                            <button class="btn soft" onclick="clearBreakList('prizes')">Limpiar</button>
+                        </div>
+
+                        <div class="reset-controls">
+                            <button class="btn danger" onclick="resetBreakWheelOnly('prizes')">🔄 Reiniciar ruleta</button>
+                            <button class="btn danger" onclick="resetBreakFromZero('prizes')">⚠️ Reiniciar de 0</button>
+                        </div>
+
+                        <div class="participants-header">
+                            <h2 style="font-size:14px">Lista de Premios</h2>
+                        </div>
+                        <div id="breakPrizesPeople" class="people"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <h2>👥 Ruleta 2: Participantes</h2>
+                        <button class="btn soft" id="btnShowBreakPeople" style="display:none;" onclick="toggleBreakParticipants('people')">👁️ Mostrar</button>
+                    </div>
+
+                    <div class="wheel-area">
+                        <div class="wheel-box">
+                            <div class="pointer"></div>
+                            <canvas id="wheelBreakPeople" onclick="spinBreakSimultaneous()"></canvas>
+                            <div class="wheel-center" onclick="spinBreakSimultaneous()"></div>
+                        </div>
+                        <div id="breakPeopleStatus" class="status">Añade participantes abajo.</div>
+                    </div>
+
+                    <div id="breakPeopleConfigCard" class="card card-participants" style="margin-top: 12px; box-shadow:none; border: 1px solid #d7eef3;">
+                        <h2>⚙️ Configuración Participantes</h2>
+                        <div class="controls">
+
+                            <div class="input-group-list">
+                                <label>📋 Lista de participantes (en vivo):</label>
+                                <textarea id="breakPeoplePasteArea" placeholder="⬇ Escriba o pegue su lista&#10;Jugador 1&#10;Jugador 2&#10;Jugador 3" oninput="liveUpdateBreakFromPaste('people')"></textarea>
+                            </div>
+
+                            <div>
+                                <label>Tamaño</label>
+                                <select id="breakPeopleWheelSize" onchange="changeWheelSize(this.value)">
+                                    <option value="320px">Pequeño</option>
+                                    <option value="440px" selected>Normal</option>
+                                    <option value="580px">Grande</option>
+                                    <option value="720px">Gigante</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Duración del giro</label>
+                                <select id="breakPeopleSpinDuration" onchange="updateSpinDuration(this.value)">
+                                    <option value="1">1 segundo</option>
+                                    <option value="2">2 segundos</option>
+                                    <option value="3" selected>3 segundos</option>
+                                    <option value="4">4 segundos</option>
+                                    <option value="5">5 segundos</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>Estado</label>
+                                <span id="breakPeopleBadge" class="badge">0 activos</span>
+                            </div>
+                        </div>
+
+                        <div class="actions">
+                            <button class="btn soft" onclick="toggleBreakParticipants('people')">👁️ Ocultar</button>
+                            <button class="btn soft" onclick="clearBreakList('people')">Limpiar</button>
+                        </div>
+
+                        <div class="reset-controls">
+                            <button class="btn danger" onclick="resetBreakWheelOnly('people')">🔄 Reiniciar ruleta</button>
+                            <button class="btn danger" onclick="resetBreakFromZero('people')">⚠️ Reiniciar de 0</button>
+                        </div>
+
+                        <div class="participants-header">
+                            <h2 style="font-size:14px">Lista de Participantes</h2>
+                        </div>
+                        <div id="breakPeoplePeople" class="people"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="break-bottom">
+                <div class="card history">
+                    <h2>🤝 Historial de Matches (Premio + Participante)</h2>
+                    <div id="breakHistory" class="history-list"></div>
+                    <div class="actions" style="margin-top:8px;">
+                        <button class="btn soft" style="font-size:11px; padding:6px;" onclick="undoBreakMatch()">↩️ Deshacer último match</button>
+                        <button class="btn soft" style="font-size:11px; padding:6px;" onclick="copyList('break', this)">📋 Copiar lista</button>
+                    </div>
+                </div>
+
+                <div class="keyboard-shortcuts-card">
+                    <div class="shortcuts-title">⌨️ Atajos de teclado</div>
+                    <div class="shortcuts-grid">
+                        <div class="shortcut-item"><kbd>Espacio</kbd><span>Girar ambas / Cerrar</span></div>
+                        <div class="shortcut-item"><kbd>R</kbd><span>Reiniciar ambas ruletas</span></div>
+                        <div class="shortcut-item"><kbd>V</kbd><span>Deshacer último match</span></div>
+                        <div class="shortcut-item"><kbd>O</kbd><span>Ocultar / Mostrar listas</span></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<div id="victoryOverlay" class="overlay" onclick="closeOverlayOutside(event)">
+    <div id="modalCard" class="victory">
+        <div id="modalGifContainer" class="victory-gif-container">
+            <iframe id="modalGif" src="" width="480" height="379" frameBorder="0" class="giphy-embed" allowFullScreen></iframe>
+        </div>
+
+        <div id="modalRaffle" class="modal-raffle"></div>
+        <h2 id="modalTitle">¡RESULTADO!</h2>
+        <div id="winnerName" class="winner-name"></div>
+        <button class="btn primary" onclick="closeVictory()">Cerrar resultado</button>
+    </div>
+</div>
+
+<footer class="footer-credits">
+    <div class="footer-credits-container">
+        <p>Creado por <a href="https://www.instagram.com/enzojimenez_g/" target="_blank" rel="noopener noreferrer">Enzo Francesco Jimenez</a></p>
+        <p>Si deseas colaborar: <a href="https://link.mercadopago.com.ar/gutienzo" target="_blank" rel="noopener noreferrer" class="btn-donate">💙 Donar</a></p>
+        <p>Página para sorteos</p>
+        <p class="footer-copyright">Todos los derechos reservados por Enzo Francesco Jimenez</p>
+    </div>
+</footer>
+
+
+<script>
+const state = {
+    participants: [],
+    raffleTitle: "",
+    forcedNextEliminated: null,
+    secretBuffer: "",
+    secretTimer: null,
+    spinDuration: 3,
+    first: {
+        active: [],
+        results: [],
+        rotation: 0,
+        spinning: false,
+        animFrame: null,
+        tierEnabled: false,
+        maxTiers: 3,
+        tierOrder: 'asc',
+        currentTierStep: 1
+    },
+    last: {
+        active: [],
+        eliminated: [],
+        rotation: 0,
+        spinning: false,
+        winnerShown: false,
+        animFrame: null,
+        tierEnabled: false,
+        maxTiers: 3
+    },
+    break: {
+        prizes: { items: [], active: [], rotation: 0, spinning: false, animFrame: null },
+        people: { items: [], active: [], rotation: 0, spinning: false, animFrame: null },
+        history: [],
+        lastMatch: null,
+        spinning: false
+    }
+};
+
+const THEME_TITLES = {
+    guti: "Ruleta de Guti Cards",
+    tcg: "Ruleta de TCG",
+    buda: "Ruleta de Buda",
+    dibu: "Ruleta de Dibu Cards",
+    neutro: "Ruleta aleatoria"
+};
+const THEME_LOGOS = {
+    guti: "gutic.png",
+    tcg: "gordo.jpeg",
+    buda: "buda.jpeg",
+    dibu: "dibuc.jpeg"
+};
+let currentTheme = "guti";
+
+/* ---------- Utilidades ---------- */
+
+function updateSpinDuration(value) {
+    let val = parseInt(value);
+    if (isNaN(val) || val < 1) val = 1;
+    if (val > 5) val = 5;
+    state.spinDuration = val;
+
+    ['firstSpinDuration', 'lastSpinDuration', 'breakPrizesSpinDuration', 'breakPeopleSpinDuration'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && parseInt(el.value) !== val) el.value = val;
+    });
+}
+
+function getActiveMode() {
+    return document.querySelector(".tab.active").dataset.mode;
+}
+
+function randomNumber(max) {
+    if (max <= 0) return 0;
+    const array = new Uint32Array(1);
+    crypto.getRandomValues(array);
+    return array[0] % max;
+}
+
+function escapeHTML(text) {
+    return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function plainName(id) {
+    const p = state.participants.find(x => x.id === id);
+    return p ? p.text : "";
+}
+
+function nameOf(id) {
+    return escapeHTML(plainName(id));
+}
+
+function medal(rank) {
+    if (rank === 1) return "🥇";
+    if (rank === 2) return "🥈";
+    if (rank === 3) return "🥉";
+    return "🏆";
+}
+
+function parsePastedText(rawText) {
+    return rawText
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+}
+
+function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+}
+
+/* ---------- Tema, título y reloj ---------- */
+
+function applyTheme(name) {
+    if (!THEME_TITLES[name]) name = "guti";
+    currentTheme = name;
+    document.documentElement.setAttribute('data-theme', name);
+
+    const sel = document.getElementById('themeSelect');
+    if (sel && sel.value !== name) sel.value = name;
+
+    const logo = document.getElementById('headerLogo');
+    if (THEME_LOGOS[name]) {
+        logo.style.display = '';
+        logo.src = THEME_LOGOS[name];
+    } else {
+        logo.style.display = 'none';
+    }
+
+    updateHeaderTitle();
+    redrawAll();
+}
+
+function updateHeaderTitle() {
+    const base = THEME_TITLES[currentTheme];
+    const title = getActiveMode() === "break" ? base + " · Break" : base;
+    document.getElementById("mainHeaderTitle").textContent = title;
+    document.title = title;
+}
+
+function redrawAll() {
+    drawWheel('first');
+    drawWheel('last');
+    drawBreakWheel('prizes');
+    drawBreakWheel('people');
+}
+
+function updateLiveClock() {
+    const optionsDate = { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit", month: "2-digit", year: "numeric" };
+    const optionsTime = { timeZone: "America/Argentina/Buenos_Aires", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false };
+
+    const now = new Date();
+    const elDate = document.getElementById("liveClockDate");
+    const elTime = document.getElementById("liveClockTime");
+
+    if (elDate) elDate.textContent = now.toLocaleDateString("es-AR", optionsDate);
+    if (elTime) elTime.textContent = now.toLocaleTimeString("es-AR", optionsTime);
+}
+setInterval(updateLiveClock, 1000);
+updateLiveClock();
+
+function setRaffleTitle(value, source) {
+    state.raffleTitle = value;
+    document.querySelectorAll(".raffle-title-input").forEach(el => {
+        if (el !== source) el.value = value;
+    });
+}
+
+function setModalRaffle() {
+    const t = state.raffleTitle.trim();
+    document.getElementById("modalRaffle").textContent = t ? "🎁 " + t : "";
+}
+
+/* ---------- Layout ---------- */
+
+function changeWheelSize(size) {
+    document.documentElement.style.setProperty('--wheel-max-width', size);
+    document.querySelectorAll("select[id$='WheelSize']").forEach(s => s.value = size);
+}
+
+function toggleParticipants(mode) {
+    const layout = document.getElementById(mode === "first" ? "layoutFirst" : "layoutLast");
+    const btnShow = document.getElementById(mode === "first" ? "btnShowFirst" : "btnShowLast");
+
+    layout.classList.toggle("hide-participants");
+    btnShow.style.display = layout.classList.contains("hide-participants") ? "inline-block" : "none";
+}
+
+function toggleBreakParticipants(subMode) {
+    const key = breakKey(subMode);
+    const card = document.getElementById(`break${key}ConfigCard`);
+    const btnShow = document.getElementById(`btnShowBreak${key}`);
+
+    if (card.style.display === "none") {
+        card.style.display = "block";
+        btnShow.style.display = "none";
+    } else {
+        card.style.display = "none";
+        btnShow.style.display = "inline-block";
+    }
+}
+
+function toggleTierMode(mode, enabled) {
+    state[mode].tierEnabled = enabled;
+    const container = document.getElementById(`${mode}TierConfigContainer`);
+    if (container) container.style.display = enabled ? "grid" : "none";
+
+    if (mode === 'first') {
+        state.first.currentTierStep = 1;
+        state.first.results = [];
+        renderFirstHistory();
+    }
+}
+
+function updateTierConfig(mode) {
+    const inputCount = document.getElementById(`${mode}TierCount`);
+    let val = parseInt(inputCount.value);
+    if (isNaN(val) || val < 1) val = 1;
+    if (val > 100) val = 100;
+    inputCount.value = val;
+
+    state[mode].maxTiers = val;
+
+    if (mode === 'first') {
+        state.first.tierOrder = document.getElementById("firstTierOrder").value;
+        state.first.currentTierStep = 1;
+    }
+}
+
+/* ---------- Carga de participantes (solo pegar lista) ---------- */
+
+function liveUpdateFromPaste(mode) {
+    if (state.first.spinning || state.last.spinning) return;
+
+    const textarea = document.getElementById(mode + "PasteArea");
+    const otherId = (mode === "first" ? "last" : "first") + "PasteArea";
+    const other = document.getElementById(otherId);
+    if (other && other.value !== textarea.value) other.value = textarea.value;
+
+    const names = parsePastedText(textarea.value);
+    state.participants = names.map((text, index) => ({ id: index + 1, text }));
+
+    state.first.active = state.participants.map(p => p.id);
+    state.first.results = [];
+    state.first.currentTierStep = 1;
+
+    state.last.active = state.participants.map(p => p.id);
+    state.last.eliminated = [];
+    state.last.winnerShown = false;
+
+    resetCanvasTransform("first");
+    resetCanvasTransform("last");
+
+    renderParticipants("first");
+    renderParticipants("last");
+    drawWheel("first");
+    drawWheel("last");
+    updateRouletteUI("first");
+    updateRouletteUI("last");
+    renderHistory();
+    renderFirstHistory();
+}
+
+function resetCanvasTransform(m) {
+    if (state[m].animFrame) cancelAnimationFrame(state[m].animFrame);
+    state[m].spinning = false;
+    const canvas = document.getElementById(m === "first" ? "wheelFirst" : "wheelLast");
+    if (canvas) {
+        canvas.style.transition = "none";
+        canvas.style.webkitTransition = "none";
+        canvas.style.transform = `rotate(${state[m].rotation}deg)`;
+        canvas.style.webkitTransform = `rotate(${state[m].rotation}deg)`;
+    }
+}
+
+function resetWheelOnly(mode) {
+    if (!confirm("¿Estás seguro de que deseas reiniciar la ruleta?")) return;
+
+    state[mode].spinning = false;
+    state[mode].active = state.participants.map(p => p.id);
+
+    if (mode === "last") {
+        state.last.eliminated = [];
+        state.last.winnerShown = false;
+        renderHistory();
+    } else {
+        state.first.results = [];
+        state.first.currentTierStep = 1;
+        renderFirstHistory();
+    }
+
+    resetCanvasTransform(mode);
+    renderParticipants(mode);
+    drawWheel(mode);
+    updateRouletteUI(mode);
+
+    document.getElementById(mode + "Status").innerHTML = "🔄 Ruleta reiniciada con participantes actuales.";
+}
+
+function resetWheelFromZero(mode) {
+    if (!confirm("¿Estás seguro de reiniciar todo desde 0?")) return;
+
+    document.getElementById("firstPasteArea").value = "";
+    document.getElementById("lastPasteArea").value = "";
+
+    state[mode].rotation = 0;
+    const canvas = document.getElementById(mode === "first" ? "wheelFirst" : "wheelLast");
+    if (canvas) {
+        canvas.style.transition = "none";
+        canvas.style.webkitTransition = "none";
+        canvas.style.transform = "rotate(0deg)";
+        canvas.style.webkitTransform = "rotate(0deg)";
+    }
+
+    liveUpdateFromPaste(mode);
+    document.getElementById(mode + "Status").innerHTML = "⚠️ Ruleta reiniciada desde 0.";
+}
+
+function clearNames(mode) {
+    document.getElementById("firstPasteArea").value = "";
+    document.getElementById("lastPasteArea").value = "";
+    liveUpdateFromPaste(mode);
+}
+
+function renderParticipants(mode) {
+    const container = document.getElementById(mode + "People");
+    if (!container) return;
+
+    const eliminatedIds = mode === "last"
+        ? state.last.eliminated.map(e => e.id)
+        : (state.first.tierEnabled ? state.first.results.map(r => r.id) : []);
+
+    container.innerHTML = state.participants.map(p => {
+        const isEliminated = eliminatedIds.includes(p.id);
+        return `<div class="person ${isEliminated ? 'eliminated' : ''}">
+            <div class="pname">${escapeHTML(p.text)}</div>
+            ${isEliminated ? '<span class="cross-mark">❌</span>' : ''}
+        </div>`;
+    }).join("");
+}
+
+/* ---------- Dibujo de ruletas ---------- */
+
+function setupCanvas(canvas) {
+    canvas.width = 900;
+    canvas.height = 900;
+    return canvas.getContext("2d");
+}
+
+function getThemeColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const g = name => cs.getPropertyValue(name).trim();
+    return {
+        even: g('--theme-wheel-slice-even'),
+        odd: g('--theme-wheel-slice-odd'),
+        textEven: g('--theme-wheel-text-even'),
+        textOdd: g('--theme-wheel-text-odd'),
+        stroke: g('--theme-wheel-stroke'),
+        textStroke: g('--theme-wheel-text-stroke'),
+        empty: g('--theme-wheel-empty') || "#eceef1",
+        palette: g('--theme-wheel-palette').split(',').map(s => s.trim()).filter(Boolean)
+    };
+}
+
+function drawWheelCanvas(canvasId, active, items) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const ctx = setupCanvas(canvas);
+    const size = 900, center = 450, radius = 410;
+    const c = getThemeColors();
+
+    ctx.clearRect(0, 0, size, size);
+
+    if (active.length === 0) {
+        ctx.beginPath();
+        ctx.arc(center, center, radius, 0, Math.PI * 2);
+        ctx.fillStyle = c.empty;
+        ctx.fill();
+        ctx.strokeStyle = c.stroke;
+        ctx.lineWidth = 10;
+        ctx.stroke();
+        return;
+    }
+
+    const n = active.length;
+    const slice = Math.PI * 2 / n;
+
+    active.forEach((id, index) => {
+        const start = -Math.PI / 2 + index * slice;
+        const end = start + slice;
+
+        let fill, textColor;
+        if (c.palette.length) {
+            let k = index % c.palette.length;
+            if (index === n - 1 && n > 1 && k === 0) k = 1;
+            fill = c.palette[k];
+            textColor = "#ffffff";
+        } else {
+            fill = (index % 2 === 0) ? c.even : c.odd;
+            textColor = (index % 2 === 0) ? c.textEven : c.textOdd;
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = c.stroke;
+        ctx.lineWidth = n > 80 ? 1 : 3;
+        ctx.stroke();
+
+        const item = items.find(p => p.id === id);
+        const text = item ? item.text : "";
+
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(start + slice / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = textColor;
+
+        let fontSize = Math.max(8, Math.min(36, 750 / n));
+        ctx.font = `900 ${fontSize}px sans-serif`;
+        const maxWidth = radius - 60;
+        while (ctx.measureText(text).width > maxWidth && fontSize > 8) {
+            fontSize--;
+            ctx.font = `900 ${fontSize}px sans-serif`;
+        }
+
+        const textDistance = n > 80 ? radius - 8 : radius - 14;
+        if (c.textStroke) {
+            ctx.lineJoin = "round";
+            ctx.lineWidth = Math.max(2, fontSize / 5);
+            ctx.strokeStyle = c.textStroke;
+            ctx.strokeText(text, textDistance, fontSize / 3.2);
+        }
+        ctx.fillText(text, textDistance, fontSize / 3.2);
+        ctx.restore();
+    });
+
+    ctx.beginPath();
+    ctx.arc(center, center, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = c.stroke;
+    ctx.lineWidth = 9;
+    ctx.stroke();
+}
+
+function drawWheel(mode) {
+    drawWheelCanvas(mode === "first" ? "wheelFirst" : "wheelLast", state[mode].active, state.participants);
+}
+
+function drawBreakWheel(subMode) {
+    drawWheelCanvas(
+        subMode === "prizes" ? "wheelBreakPrizes" : "wheelBreakPeople",
+        state.break[subMode].active,
+        state.break[subMode].items
+    );
+}
+
+function updateRouletteUI(mode) {
+    const active = state[mode].active.length;
+    const badge = document.getElementById(mode + "Badge");
+    if (badge) badge.textContent = active + " activos";
+
+    const button = document.getElementById(mode + "Spin");
+    if (!button) return;
+
+    button.disabled = state[mode].spinning || active === 0;
+
+    if (mode === "first") {
+        if (state.first.tierEnabled && state.first.currentTierStep <= state.first.maxTiers) {
+            const currentRank = state.first.tierOrder === 'asc'
+                ? state.first.currentTierStep
+                : (state.first.maxTiers - state.first.currentTierStep + 1);
+            button.textContent = `🎯 GIRAR PARA TIER ${currentRank}`;
+        } else {
+            button.textContent = "🎯 GIRAR PARA ELEGIR GANADOR";
+        }
+    } else {
+        button.textContent = active === 1 ? "🏆 MOSTRAR GANADOR" : "🎯 GIRAR Y ELIMINAR";
+    }
+}
+
+/* ---------- Giro ---------- */
+
+function getCurrentSegmentIndex(rotationDeg, activeCount) {
+    if (activeCount === 0) return 0;
+    const sliceAngle = 360 / activeCount;
+    const currentRot = rotationDeg % 360;
+    const angleUnderPointer = (360 - currentRot) % 360;
+    return Math.floor(angleUnderPointer / sliceAngle) % activeCount;
+}
+
+function planSpin(s, index, count) {
+    const sliceAngle = 360 / count;
+    const randomPercent = 0.05 + (Math.random() * 0.90);
+    const target = index * sliceAngle + (sliceAngle * randomPercent);
+    const currentModulo = s.rotation % 360;
+    const needed = (360 - target - currentModulo + 360) % 360;
+
+    const minSpins = Math.max(2, Math.floor(state.spinDuration * 2.5));
+    const added = 360 * (Math.floor(Math.random() * 3) + minSpins) + needed;
+
+    const start = s.rotation;
+    s.rotation += added;
+    return { start, added };
+}
+
+function applySpinTransform(canvas, rotation, ms) {
+    canvas.style.transition = `transform ${ms / 1000}s cubic-bezier(.08,.82,.13,1)`;
+    canvas.style.webkitTransition = `-webkit-transform ${ms / 1000}s cubic-bezier(.08,.82,.13,1)`;
+    canvas.style.transform = `rotate(${rotation}deg)`;
+    canvas.style.webkitTransform = `rotate(${rotation}deg)`;
+}
+
+function trackSpin(s, statusId, canvasId, getActive, getItems, startRotation, totalAdded, duration) {
+    const statusEl = document.getElementById(statusId);
+    const canvas = document.getElementById(canvasId);
+    const startTime = performance.now();
+
+    function update(now) {
+        if (!s.spinning) return;
+
+        const progress = Math.min(Math.max((now - startTime) / duration, 0), 1);
+        let currentRotation = startRotation + totalAdded * easeOutCubic(progress);
+
+        const transformStr = canvas ? getComputedStyle(canvas).getPropertyValue('transform') : 'none';
+        if (transformStr && transformStr !== 'none') {
+            const values = transformStr.split('(')[1].split(')')[0].split(',');
+            let rad = Math.atan2(parseFloat(values[1]), parseFloat(values[0]));
+            if (rad < 0) rad += Math.PI * 2;
+            currentRotation = Math.floor(currentRotation / 360) * 360 + rad * (180 / Math.PI);
+        }
+
+        const activeList = getActive();
+        if (activeList.length > 0) {
+            const currentId = activeList[getCurrentSegmentIndex(currentRotation, activeList.length)];
+            const item = getItems().find(p => p.id === currentId);
+            if (statusEl) {
+                statusEl.innerHTML = `🎡 Tocando: <strong>${escapeHTML(item ? item.text : "")}</strong>`;
+            }
+        }
+
+        if ((now - startTime) < duration) {
+            s.animFrame = requestAnimationFrame(update);
+        }
+    }
+
+    s.animFrame = requestAnimationFrame(update);
+}
+
+function spinRoulette(mode) {
+    const modeState = state[mode];
+
+    if (modeState.spinning || modeState.active.length === 0) return;
+
+    if (mode === "last" && modeState.active.length === 1) {
+        const winner = state.participants.find(p => p.id === modeState.active[0]);
+        if (modeState.tierEnabled) {
+            showTierResult(winner, 1);
+        } else {
+            showWinner(winner);
+        }
+        return;
+    }
+
+    modeState.spinning = true;
+    updateRouletteUI(mode);
+
+    let index;
+    if (mode === "last" && state.forcedNextEliminated !== null && modeState.active.includes(state.forcedNextEliminated)) {
+        index = modeState.active.indexOf(state.forcedNextEliminated);
+        state.forcedNextEliminated = null;
+    } else {
+        index = randomNumber(modeState.active.length);
+    }
+
+    const id = modeState.active[index];
+    const participant = state.participants.find(p => p.id === id);
+    const pname = escapeHTML(participant ? participant.text : "");
+
+    const plan = planSpin(modeState, index, modeState.active.length);
+    const spinDuration = (state.spinDuration * 1000) + Math.floor(Math.random() * 300);
+
+    const canvasId = mode === "first" ? "wheelFirst" : "wheelLast";
+    applySpinTransform(document.getElementById(canvasId), modeState.rotation, spinDuration);
+
+    trackSpin(modeState, mode + "Status", canvasId, () => modeState.active, () => state.participants, plan.start, plan.added, spinDuration);
+
+    setTimeout(() => {
+        modeState.spinning = false;
+        if (modeState.animFrame) cancelAnimationFrame(modeState.animFrame);
+
+        if (mode === "first") {
+            if (modeState.tierEnabled && modeState.currentTierStep <= modeState.maxTiers) {
+                const tierRank = modeState.tierOrder === 'asc'
+                    ? modeState.currentTierStep
+                    : (modeState.maxTiers - modeState.currentTierStep + 1);
+
+                modeState.results.push({ id, tierRank });
+                modeState.active = modeState.active.filter(val => val !== id);
+                modeState.currentTierStep++;
+
+                document.getElementById("firstStatus").innerHTML = `🏆 TIER ${tierRank}: <strong>${pname}</strong>`;
+                showTierResult(participant, tierRank);
+
+                renderParticipants("first");
+                drawWheel("first");
+            } else {
+                modeState.results.push({ id, tierRank: null });
+                document.getElementById("firstStatus").innerHTML = `Ganador: <strong>${pname}</strong>`;
+                showWinner(participant);
+            }
+            renderFirstHistory();
+            updateRouletteUI(mode);
+            return;
+        }
+
+        const currentActiveCount = modeState.active.length;
+        let tierRank = null;
+
+        if (modeState.tierEnabled && currentActiveCount <= modeState.maxTiers) {
+            tierRank = currentActiveCount;
+        }
+
+        modeState.active = modeState.active.filter(value => value !== id);
+        modeState.eliminated.push({ id, tierRank });
+
+        if (tierRank) {
+            document.getElementById("lastStatus").innerHTML = `🏆 TIER ${tierRank}: <strong>${pname}</strong>`;
+            showTierResult(participant, tierRank);
+        } else {
+            document.getElementById("lastStatus").innerHTML = `❌ Eliminado: <strong>${pname}</strong>`;
+            showEliminated(participant);
+        }
+
+        renderParticipants(mode);
+        drawWheel(mode);
+        updateRouletteUI(mode);
+        renderHistory();
+
+    }, spinDuration + 200);
+}
+
+/* ---------- MODO BREAK ---------- */
+
+function breakKey(subMode) {
+    return subMode === "prizes" ? "Prizes" : "People";
+}
+
+function liveUpdateBreakFromPaste(subMode) {
+    if (state.break.spinning) return;
+
+    const textarea = document.getElementById(`break${breakKey(subMode)}PasteArea`);
+    const items = parsePastedText(textarea ? textarea.value : "").map((text, index) => ({ id: index + 1, text }));
+
+    state.break[subMode].items = items;
+    state.break[subMode].active = items.map(p => p.id);
+
+    renderBreakParticipants(subMode);
+    drawBreakWheel(subMode);
+    updateBreakUI(subMode);
+}
+
+function resetBreakCanvas(subMode) {
+    const bState = state.break[subMode];
+    const canvas = document.getElementById(subMode === "prizes" ? "wheelBreakPrizes" : "wheelBreakPeople");
+    if (canvas) {
+        canvas.style.transition = "none";
+        canvas.style.webkitTransition = "none";
+        canvas.style.transform = `rotate(${bState.rotation}deg)`;
+        canvas.style.webkitTransform = `rotate(${bState.rotation}deg)`;
+    }
+}
+
+function resetBreakWheelOnly(subMode) {
+    if (!confirm("¿Estás seguro de reiniciar esta ruleta?")) return;
+
+    const bState = state.break[subMode];
+    bState.active = bState.items.map(p => p.id);
+
+    resetBreakCanvas(subMode);
+    renderBreakParticipants(subMode);
+    drawBreakWheel(subMode);
+    updateBreakUI(subMode);
+
+    document.getElementById(`break${breakKey(subMode)}Status`).innerHTML = "🔄 Ruleta reiniciada.";
+}
+
+function resetBreakFromZero(subMode) {
+    if (!confirm("¿Estás seguro de reiniciar todo desde 0?")) return;
+
+    const textEl = document.getElementById(`break${breakKey(subMode)}PasteArea`);
+    if (textEl) textEl.value = "";
+
+    state.break[subMode].rotation = 0;
+    resetBreakCanvas(subMode);
+    liveUpdateBreakFromPaste(subMode);
+
+    document.getElementById(`break${breakKey(subMode)}Status`).innerHTML = "⚠️ Reiniciado desde 0.";
+}
+
+function clearBreakList(subMode) {
+    const textEl = document.getElementById(`break${breakKey(subMode)}PasteArea`);
+    if (textEl) textEl.value = "";
+    liveUpdateBreakFromPaste(subMode);
+}
+
+function renderBreakParticipants(subMode) {
+    const container = document.getElementById(`break${breakKey(subMode)}People`);
+    if (!container) return;
+
+    const bState = state.break[subMode];
+    container.innerHTML = bState.items.map(p => {
+        const isEliminated = !bState.active.includes(p.id);
+        return `<div class="person ${isEliminated ? 'eliminated' : ''}">
+            <div class="pname">${escapeHTML(p.text)}</div>
+            ${isEliminated ? '<span class="cross-mark">❌</span>' : ''}
+        </div>`;
+    }).join("");
+}
+
+function updateBreakUI(subMode) {
+    const active = state.break[subMode].active.length;
+    const badge = document.getElementById(`break${breakKey(subMode)}Badge`);
+    if (badge) badge.textContent = active + " activos";
+
+    const btnBoth = document.getElementById("breakBothSpin");
+    if (btnBoth) {
+        btnBoth.disabled = state.break.spinning || state.break.prizes.active.length === 0 || state.break.people.active.length === 0;
+    }
+}
+
+function spinBreakSimultaneous() {
+    if (state.break.spinning) return;
+    const prizesActive = state.break.prizes.active;
+    const peopleActive = state.break.people.active;
+
+    if (prizesActive.length === 0 || peopleActive.length === 0) return;
+
+    state.break.spinning = true;
+    state.break.prizes.spinning = true;
+    state.break.people.spinning = true;
+    updateBreakUI('prizes');
+    updateBreakUI('people');
+
+    const prizeIndex = randomNumber(prizesActive.length);
+    const prizeObj = state.break.prizes.items.find(p => p.id === prizesActive[prizeIndex]);
+
+    const peopleIndex = randomNumber(peopleActive.length);
+    const peopleObj = state.break.people.items.find(p => p.id === peopleActive[peopleIndex]);
+
+    const pPlan = planSpin(state.break.prizes, prizeIndex, prizesActive.length);
+    const pePlan = planSpin(state.break.people, peopleIndex, peopleActive.length);
+
+    const spinDuration = (state.spinDuration * 1000) + Math.floor(Math.random() * 300);
+
+    applySpinTransform(document.getElementById("wheelBreakPrizes"), state.break.prizes.rotation, spinDuration);
+    applySpinTransform(document.getElementById("wheelBreakPeople"), state.break.people.rotation, spinDuration);
+
+    trackSpin(state.break.prizes, "breakPrizesStatus", "wheelBreakPrizes",
+        () => state.break.prizes.active, () => state.break.prizes.items, pPlan.start, pPlan.added, spinDuration);
+    trackSpin(state.break.people, "breakPeopleStatus", "wheelBreakPeople",
+        () => state.break.people.active, () => state.break.people.items, pePlan.start, pePlan.added, spinDuration);
+
+    setTimeout(() => {
+        state.break.spinning = false;
+        state.break.prizes.spinning = false;
+        state.break.people.spinning = false;
+
+        if (state.break.prizes.animFrame) cancelAnimationFrame(state.break.prizes.animFrame);
+        if (state.break.people.animFrame) cancelAnimationFrame(state.break.people.animFrame);
+
+        document.getElementById("breakPrizesStatus").innerHTML = `Tocó: <strong>${escapeHTML(prizeObj.text)}</strong>`;
+        document.getElementById("breakPeopleStatus").innerHTML = `Tocó: <strong>${escapeHTML(peopleObj.text)}</strong>`;
+
+        state.break.lastMatch = { prize: prizeObj, person: peopleObj };
+
+        showBreakMatch(prizeObj, peopleObj);
+        updateBreakUI('prizes');
+        updateBreakUI('people');
+    }, spinDuration + 200);
+}
+
+/* ---------- Historiales ---------- */
+
+function emptyMsg(text) {
+    return `<div style="padding:4px; opacity:.6; font-size:10px;">${text}</div>`;
+}
+
+function renderHistory() {
+    const container = document.getElementById("lastHistory");
+    if (!container) return;
+    const eliminated = state.last.eliminated;
+
+    if (eliminated.length === 0) {
+        container.innerHTML = emptyMsg("Sin eliminados.");
+        return;
+    }
+
+    container.innerHTML = [...eliminated].reverse().map(item => {
+        if (item.tierRank) {
+            return `<div class="history-item tier">
+                <span><strong>${nameOf(item.id)}</strong></span>
+                <b>${medal(item.tierRank)} TIER ${item.tierRank}</b>
+            </div>`;
+        }
+        return `<div class="history-item">
+            <span><strong>${nameOf(item.id)}</strong></span>
+            <b>❌</b>
+        </div>`;
+    }).join("");
+}
+
+function renderFirstHistory() {
+    const container = document.getElementById("firstHistory");
+    if (!container) return;
+    const results = state.first.results;
+
+    if (results.length === 0) {
+        container.innerHTML = emptyMsg("Sin resultados.");
+        return;
+    }
+
+    container.innerHTML = [...results].reverse().map(item => {
+        if (item.tierRank) {
+            return `<div class="history-item tier">
+                <span><strong>${nameOf(item.id)}</strong></span>
+                <b>${medal(item.tierRank)} TIER ${item.tierRank}</b>
+            </div>`;
+        }
+        return `<div class="history-item match">
+            <span><strong>${nameOf(item.id)}</strong></span>
+            <b>🎯</b>
+        </div>`;
+    }).join("");
+}
+
+function renderBreakHistory() {
+    const container = document.getElementById("breakHistory");
+    if (!container) return;
+
+    if (state.break.history.length === 0) {
+        container.innerHTML = emptyMsg("Sin matches registrados.");
+        return;
+    }
+
+    container.innerHTML = [...state.break.history].reverse().map(m => `
+        <div class="history-item match">
+            <span>🎁 <strong>${escapeHTML(m.prize.text)}</strong> 🤝 👥 <strong>${escapeHTML(m.person.text)}</strong></span>
+            <b>✅</b>
+        </div>`).join("");
+}
+
+function undoLast() {
+    const modeState = state.last;
+    if (modeState.spinning || modeState.eliminated.length === 0) return;
+
+    const removed = modeState.eliminated.pop();
+    modeState.active.push(removed.id);
+    modeState.active.sort((a, b) => a - b);
+    modeState.winnerShown = false;
+
+    renderParticipants("last");
+    drawWheel("last");
+    updateRouletteUI("last");
+    renderHistory();
+
+    document.getElementById("lastStatus").innerHTML = `↩️ ${nameOf(removed.id)} volvió a participar.`;
+}
+
+function undoBreakMatch() {
+    if (state.break.spinning || state.break.history.length === 0) return;
+
+    const lastMatch = state.break.history.pop();
+
+    if (!state.break.prizes.active.includes(lastMatch.prize.id)) {
+        state.break.prizes.active.push(lastMatch.prize.id);
+        state.break.prizes.active.sort((a, b) => a - b);
+    }
+
+    if (!state.break.people.active.includes(lastMatch.person.id)) {
+        state.break.people.active.push(lastMatch.person.id);
+        state.break.people.active.sort((a, b) => a - b);
+    }
+
+    renderBreakParticipants('prizes');
+    renderBreakParticipants('people');
+    drawBreakWheel('prizes');
+    drawBreakWheel('people');
+    updateBreakUI('prizes');
+    updateBreakUI('people');
+    renderBreakHistory();
+
+    document.getElementById("breakPrizesStatus").innerHTML = `↩️ Deshecho: ${escapeHTML(lastMatch.prize.text)}`;
+    document.getElementById("breakPeopleStatus").innerHTML = `↩️ Deshecho: ${escapeHTML(lastMatch.person.text)}`;
+}
+
+/* ---------- Copiar lista ---------- */
+
+function buildListText(mode) {
+    const lines = [];
+    const title = state.raffleTitle.trim();
+    if (title) lines.push(title, "");
+
+    if (mode === "first") {
+        const results = state.first.results;
+        if (results.length === 0) return null;
+
+        if (state.first.tierEnabled) {
+            [...results]
+                .sort((a, b) => a.tierRank - b.tierRank)
+                .forEach(i => lines.push(`${medal(i.tierRank)} Tier ${i.tierRank}: ${plainName(i.id)}`));
+        } else {
+            results.forEach((i, k) => lines.push(`${k + 1}. 🎯 ${plainName(i.id)}`));
+        }
+    } else if (mode === "last") {
+        const eliminated = state.last.eliminated;
+        if (eliminated.length === 0) return null;
+
+        const winnerId = state.last.active.length === 1 ? state.last.active[0] : null;
+
+        if (state.last.tierEnabled) {
+            const tiers = eliminated.filter(e => e.tierRank).map(e => ({ id: e.id, rank: e.tierRank }));
+            if (winnerId !== null) tiers.push({ id: winnerId, rank: 1 });
+            tiers.sort((a, b) => a.rank - b.rank)
+                 .forEach(t => lines.push(`${medal(t.rank)} Tier ${t.rank}: ${plainName(t.id)}`));
+
+            const rest = eliminated.filter(e => !e.tierRank);
+            if (rest.length) {
+                lines.push("", "Eliminados:");
+                rest.forEach(e => lines.push(`❌ ${plainName(e.id)}`));
+            }
+        } else {
+            if (winnerId !== null) lines.push(`🏆 Ganador: ${plainName(winnerId)}`, "");
+            lines.push("Eliminados (en orden):");
+            eliminated.forEach((e, k) => lines.push(`${k + 1}. ❌ ${plainName(e.id)}`));
+        }
+    } else {
+        const history = state.break.history;
+        if (history.length === 0) return null;
+        history.forEach((m, k) => lines.push(`${k + 1}. 🎁 ${m.prize.text} → 👥 ${m.person.text}`));
+    }
+
+    return lines.join("\n");
+}
+
+function flashButton(btn, msg) {
+    if (!btn) return;
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.textContent = msg;
+    clearTimeout(btn._timer);
+    btn._timer = setTimeout(() => { btn.textContent = btn.dataset.label; }, 1800);
+}
+
+async function copyList(mode, btn) {
+    const text = buildListText(mode);
+    if (!text) {
+        flashButton(btn, "⚠️ No hay nada para copiar");
+        return;
+    }
+
+    let ok = false;
+    try {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+    } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        document.body.removeChild(ta);
+    }
+
+    flashButton(btn, ok ? "✅ ¡Copiado!" : "⚠️ No se pudo copiar");
+}
+
+/* ---------- Carteles ---------- */
+
+function openModal(gifUrl) {
+    const gifContainer = document.getElementById("modalGifContainer");
+    const modalGif = document.getElementById("modalGif");
+
+    if (gifUrl) {
+        gifContainer.style.display = "block";
+        modalGif.src = gifUrl;
+    } else {
+        gifContainer.style.display = "none";
+    }
+
+    setModalRaffle();
+    document.getElementById("victoryOverlay").classList.add("show");
+}
+
+function showBreakMatch(prize, person) {
+    document.getElementById("modalCard").className = "victory";
+    document.getElementById("winnerName").className = "winner-name";
+    document.getElementById("modalTitle").innerHTML = "¡TOCÓ!";
+    document.getElementById("winnerName").innerHTML = `
+        <div style="margin: 8px 0; font-size: 16px;">🎁 Premio: <strong>${escapeHTML(prize.text)}</strong></div>
+        <div style="font-size: 20px; margin: 6px 0;">🤝</div>
+        <div style="margin: 8px 0; font-size: 16px;">👥 Participante: <strong>${escapeHTML(person.text)}</strong></div>
+    `;
+    openModal(null);
+}
+
+function showWinner(participant) {
+    if (!participant) return;
+
+    document.getElementById("modalCard").className = "victory";
+    document.getElementById("winnerName").className = "winner-name";
+    document.getElementById("modalTitle").innerHTML = "¡TENEMOS GANADOR!";
+    document.getElementById("winnerName").innerHTML = `<span>${escapeHTML(participant.text)}</span>`;
+    openModal("https://giphy.com/embed/OdOArbU8HKuWtuoBsf");
+}
+
+function showTierResult(participant, rank) {
+    if (!participant) return;
+
+    document.getElementById("modalCard").className = "victory tier-modal";
+    document.getElementById("winnerName").className = "winner-name tier-box";
+    document.getElementById("modalTitle").innerHTML = `${medal(rank)} ¡TIER ${rank}!`;
+    document.getElementById("winnerName").innerHTML = `<span>${escapeHTML(participant.text)}</span>`;
+    openModal("https://giphy.com/embed/OdOArbU8HKuWtuoBsf");
+}
+
+function showEliminated(participant) {
+    if (!participant) return;
+
+    document.getElementById("modalCard").className = "victory eliminated-modal";
+    document.getElementById("winnerName").className = "winner-name eliminated-box";
+    document.getElementById("modalTitle").innerHTML = "❌ ELIMINADO";
+    document.getElementById("winnerName").innerHTML = `<span>${escapeHTML(participant.text)}</span>`;
+    openModal("https://giphy.com/embed/hMDkLT1MkXJISMGCAO");
+}
+
+function closeVictory() {
+    const overlay = document.getElementById("victoryOverlay");
+    overlay.classList.remove("show");
+    document.getElementById("modalGif").src = "";
+
+    if (getActiveMode() === "break" && state.break.lastMatch) {
+        const match = state.break.lastMatch;
+        state.break.history.push(match);
+
+        state.break.prizes.active = state.break.prizes.active.filter(id => id !== match.prize.id);
+        state.break.people.active = state.break.people.active.filter(id => id !== match.person.id);
+
+        state.break.lastMatch = null;
+
+        renderBreakParticipants('prizes');
+        renderBreakParticipants('people');
+        drawBreakWheel('prizes');
+        drawBreakWheel('people');
+        updateBreakUI('prizes');
+        updateBreakUI('people');
+        renderBreakHistory();
+        return;
+    }
+
+    if (getActiveMode() === "last" && state.last.active.length === 1 && state.last.eliminated.length > 0 && !state.last.winnerShown) {
+        state.last.winnerShown = true;
+        const winner = state.participants.find(p => p.id === state.last.active[0]);
+        if (winner) {
+            setTimeout(() => {
+                if (state.last.tierEnabled) {
+                    showTierResult(winner, 1);
+                } else {
+                    showWinner(winner);
+                }
+            }, 200);
+        }
+    }
+}
+
+function closeOverlayOutside(event) {
+    if (event.target.id === "victoryOverlay") closeVictory();
+}
+
+/* ---------- Pestañas y teclado ---------- */
+
+document.querySelectorAll(".tab").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".mode").forEach(m => m.classList.remove("active"));
+        button.classList.add("active");
+
+        const targetMode = button.dataset.mode;
+        document.getElementById(targetMode).classList.add("active");
+
+        updateHeaderTitle();
+
+        if (targetMode === "break") {
+            drawBreakWheel('prizes');
+            drawBreakWheel('people');
+            updateBreakUI('prizes');
+            updateBreakUI('people');
+            renderBreakHistory();
+        } else {
+            drawWheel(targetMode);
+        }
+    });
+});
+
+document.addEventListener("keydown", (event) => {
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+        return;
+    }
+
+    const activeMode = getActiveMode();
+    const isModalOpen = document.getElementById("victoryOverlay").classList.contains("show");
+
+    if (event.code === "KeyE") {
+        state.secretBuffer = "";
+        if (state.secretTimer) clearTimeout(state.secretTimer);
+        state.secretTimer = setTimeout(() => { state.secretBuffer = ""; }, 2500);
+        return;
+    }
+
+    if (state.secretTimer && /^[0-9]$/.test(event.key)) {
+        state.secretBuffer += event.key;
+        const parsedId = parseInt(state.secretBuffer);
+        if (!isNaN(parsedId)) {
+            state.forcedNextEliminated = parsedId;
+        }
+        clearTimeout(state.secretTimer);
+        state.secretTimer = setTimeout(() => { state.secretBuffer = ""; }, 2500);
+        return;
+    }
+
+    if (event.code === "Space") {
+        event.preventDefault();
+        if (isModalOpen) {
+            closeVictory();
+        } else if (activeMode === "break") {
+            spinBreakSimultaneous();
+        } else {
+            spinRoulette(activeMode);
+        }
+    }
+
+    if (event.code === "KeyR") {
+        event.preventDefault();
+        if (activeMode === "break") {
+            resetBreakWheelOnly('prizes');
+            resetBreakWheelOnly('people');
+        } else {
+            resetWheelOnly(activeMode);
+        }
+    }
+
+    if (event.code === "KeyV") {
+        event.preventDefault();
+        if (activeMode === "last") {
+            undoLast();
+        } else if (activeMode === "break") {
+            undoBreakMatch();
+        }
+    }
+
+    if (event.code === "KeyO") {
+        event.preventDefault();
+        if (activeMode === "break") {
+            toggleBreakParticipants('prizes');
+            toggleBreakParticipants('people');
+        } else {
+            toggleParticipants(activeMode);
+        }
+    }
+});
+
+/* ---------- Inicialización ---------- */
+liveUpdateFromPaste("first");
+liveUpdateBreakFromPaste("prizes");
+liveUpdateBreakFromPaste("people");
+renderBreakHistory();
+applyTheme("guti");
+</script>
+
+</body>
+</html>
