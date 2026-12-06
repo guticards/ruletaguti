@@ -2842,5 +2842,301 @@ renderBreakHistory();
 applyTheme("guti");
 </script>
 
+<script>
+/* Modo Arca de Monzón + Carrera de caballos (beta) */
+(function () {
+  const $ = id => document.getElementById(id);
+
+  /* ================= CSS ================= */
+  const css = `
+/* ---- MODO ARCA DE MONZÓN (azul marino, dorado, gris tormenta) ---- */
+[data-theme="arca"]{
+--theme-bg-gradient:radial-gradient(ellipse at 50% -10%,rgba(242,207,122,.45) 0%,rgba(217,169,62,.12) 38%,transparent 62%),radial-gradient(circle at 95% 92%,rgba(95,107,120,.28) 0%,transparent 40%),repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 2px,transparent 2px 18px),linear-gradient(165deg,#050a14 0%,#0b1a33 55%,#050a14 100%);
+--theme-header-border:#d9a93e;--theme-title-color:#fff6dc;--theme-subtitle-color:#f2cf7a;
+--theme-tab-active-bg:linear-gradient(135deg,#c8962c,#7a4a1f);
+--theme-btn-primary-bg:linear-gradient(135deg,#c8962c,#7a4a1f);
+--theme-wheel-stroke:#f2cf7a;--theme-wheel-slice-even:rgba(217,169,62,.66);--theme-wheel-slice-odd:rgba(7,16,31,.62);
+--theme-wheel-text-even:#ffffff;--theme-wheel-text-odd:#ffffff;--theme-wheel-palette: ;
+--theme-wheel-text-stroke:rgba(0,0,0,.85);--theme-wheel-empty:rgba(7,16,31,.85);
+--azul:#ffeebb;--rojo:#e08a5a;--celeste-claro:rgba(217,169,62,.16)}
+html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;background-attachment:fixed}
+[data-theme="arca"] .wheel-box::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:#07101f url("arca.png") center/125% auto no-repeat;filter:blur(6px);clip-path:circle(45.5% at 50% 50%)}
+[data-theme="arca"] header{background:linear-gradient(180deg,rgba(11,26,51,.97),rgba(5,10,20,.95));border-bottom:4px solid #d9a93e;box-shadow:0 6px 30px rgba(217,169,62,.3),0 2px 0 rgba(255,255,255,.2)}
+[data-theme="arca"] .title{text-shadow:0 0 14px rgba(217,169,62,.8);letter-spacing:.5px}
+[data-theme="arca"] .title::before{content:"⚓ "}
+[data-theme="arca"] .subtitle{text-shadow:0 0 8px rgba(217,169,62,.55)}
+[data-theme="arca"] .logo-title img{width:54px;height:54px;object-fit:cover;border-radius:50%;background:#07101f;border:2px solid #d9a93e;box-shadow:0 0 14px rgba(217,169,62,.8)}
+[data-theme="arca"] .flag{background:#0b1a33;border:2px solid #d9a93e}
+[data-theme="arca"] .theme-selector select{background:#0b1a33;color:#fff;border-color:#d9a93e}
+[data-theme="arca"] .tab{background:#0b1a33;border-color:#4a3a1c;color:#ffeebb}
+[data-theme="arca"] .tab.active{color:#fff;border-color:#f2cf7a;box-shadow:0 0 16px rgba(217,169,62,.65)}
+[data-theme="arca"] .card,[data-theme="arca"] .history,[data-theme="arca"] .live-clock-card,[data-theme="arca"] .keyboard-shortcuts-card{background:rgba(11,22,42,.9);border:1px solid rgba(217,169,62,.38);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 22px rgba(217,169,62,.14)}
+[data-theme="arca"] #breakPrizesConfigCard,[data-theme="arca"] #breakPeopleConfigCard{border-color:rgba(217,169,62,.38) !important}
+[data-theme="arca"] .keyboard-shortcuts-card{border-left:4px solid #d9a93e}
+[data-theme="arca"] .live-clock-card{color:#ffeebb}
+[data-theme="arca"] .card h2,[data-theme="arca"] .history h2{color:#fff6dc;text-shadow:0 0 10px rgba(217,169,62,.5)}
+[data-theme="arca"] label{color:#e6c274}
+[data-theme="arca"] input,[data-theme="arca"] select,[data-theme="arca"] textarea{background:#0a1429;color:#fff;border-color:#4a3a1c}
+[data-theme="arca"] input:focus,[data-theme="arca"] select:focus,[data-theme="arca"] textarea:focus{border-color:#d9a93e;box-shadow:0 0 10px rgba(217,169,62,.4)}
+[data-theme="arca"] input::placeholder,[data-theme="arca"] textarea::placeholder{color:#8a7a55}
+[data-theme="arca"] select option{background:#0a1429;color:#fff}
+[data-theme="arca"] .status,[data-theme="arca"] .badge{background:rgba(217,169,62,.12);border-color:rgba(217,169,62,.4);color:#fff6dc}
+[data-theme="arca"] .tier-section{background:rgba(255,255,255,.05);border-color:#d9a93e}
+[data-theme="arca"] .tier-toggle-label{color:#f2cf7a}
+[data-theme="arca"] .primary{border:1px solid rgba(255,238,187,.7);text-shadow:0 1px 2px rgba(0,0,0,.6);box-shadow:0 0 14px rgba(217,169,62,.5)}
+[data-theme="arca"] .spin-button{animation:arcaPulse 2.4s ease-in-out infinite}
+[data-theme="arca"] .spin-button:disabled{animation:none}
+@keyframes arcaPulse{0%,100%{box-shadow:0 0 12px rgba(217,169,62,.4),0 0 0 0 rgba(255,238,187,0)}50%{box-shadow:0 0 26px rgba(217,169,62,.9),0 0 0 3px rgba(255,238,187,.3)}}
+[data-theme="arca"] .soft{background:rgba(255,255,255,.07);color:#fff0c8;border:1px solid rgba(217,169,62,.35)}
+[data-theme="arca"] .danger{background:rgba(224,138,90,.14);color:#f2b48e;border:1px solid rgba(224,138,90,.45)}
+[data-theme="arca"] canvas{box-shadow:0 0 0 4px #d9a93e,0 0 35px rgba(217,169,62,.6),0 0 70px rgba(95,107,120,.4)}
+[data-theme="arca"] .pointer{border-top-color:#f2cf7a;filter:drop-shadow(0 0 6px rgba(217,169,62,.95))}
+[data-theme="arca"] .wheel-center{background:#07101f;border-color:#f2cf7a;box-shadow:0 0 16px rgba(217,169,62,.8)}
+[data-theme="arca"] .wheel-center::after{background:radial-gradient(circle,#fff6dc,#c8962c)}
+[data-theme="arca"] .person.eliminated{background:rgba(224,138,90,.12)}
+[data-theme="arca"] .person.eliminated .pname{color:#f2b48e}
+[data-theme="arca"] .history-item{background:rgba(224,138,90,.12);color:#fff0c8;border-left-color:#e08a5a}
+[data-theme="arca"] .history-item.tier{background:rgba(217,169,62,.16);border-left-color:#f2cf7a}
+[data-theme="arca"] .history-item.match{background:rgba(255,255,255,.07);border-left-color:#95a3b3}
+[data-theme="arca"] .shortcut-item kbd{background:#0a1429;border-color:#4a3a1c;color:#f2cf7a}
+[data-theme="arca"] .overlay{background:rgba(0,0,0,.8)}
+[data-theme="arca"] .victory{background:#0b162a;border-color:#d9a93e;box-shadow:0 0 40px rgba(217,169,62,.5),0 20px 60px rgba(0,0,0,.6)}
+[data-theme="arca"] .victory h2,[data-theme="arca"] .victory.tier-modal h2{color:#f2cf7a;text-shadow:0 0 12px rgba(217,169,62,.6)}
+[data-theme="arca"] .victory.tier-modal{border-color:#fff0c8}
+[data-theme="arca"] .victory.eliminated-modal{border-color:#5f6b78}
+[data-theme="arca"] .victory.eliminated-modal h2{color:#b9c2cc;text-shadow:none}
+[data-theme="arca"] .winner-name{background:rgba(217,169,62,.12);border-color:#d9a93e;color:#fff}
+[data-theme="arca"] .winner-name.tier-box{background:rgba(255,255,255,.08);border-color:#fff0c8;color:#fff}
+[data-theme="arca"] .winner-name.eliminated-box{background:rgba(255,255,255,.05);border-color:#5f6b78;color:#b9c2cc}
+[data-theme="arca"] footer.footer-credits{background:rgba(5,10,20,.96);border-top:3px solid #d9a93e}
+[data-theme="arca"] .footer-credits-container{color:#fff0c8}
+[data-theme="arca"] .footer-credits a{color:#f2cf7a}
+[data-theme="arca"] .footer-copyright{color:#a89870}
+
+/* ---- CARRERA DE CABALLOS ---- */
+.race-layout{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
+@media(max-width:949px){.race-layout{grid-template-columns:1fr}}
+.race-track{max-height:70vh;overflow-y:auto;overflow-x:hidden;border-radius:12px;border:2px solid var(--theme-header-border);background:linear-gradient(180deg,#2f6b2f,#1f4d1f);margin-top:8px;perspective:1400px;perspective-origin:50% 0}
+.race-board{transform-origin:50% 0;transform-style:preserve-3d;padding:6px 4% 18px}
+.race-lane{position:relative;display:flex;align-items:center;transform-style:preserve-3d;background:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 60px,rgba(255,255,255,.05) 60px 120px),linear-gradient(180deg,#9a7646,#7d5d36);border-bottom:2px solid rgba(255,255,255,.55);box-shadow:inset 0 3px 6px rgba(0,0,0,.28)}
+.race-name{flex:0 0 clamp(80px,20%,170px);align-self:stretch;padding:0 6px;font-weight:800;color:#fff;background:rgba(0,0,0,.55);text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:5px solid var(--c)}
+.race-lane.lead .race-name{background:rgba(255,200,0,.6);color:#1a1200;text-shadow:none}
+.race-run{position:relative;flex:1;height:100%;transform-style:preserve-3d}
+.race-horse{position:absolute;left:0;bottom:6%;line-height:1;transform-style:preserve-3d}
+.race-horse .hbody{display:block;transform-origin:50% 100%;transform:scaleX(-1) rotateX(var(--up,-12deg));filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+.race-horse .hshadow{position:absolute;left:5%;right:5%;bottom:-6%;height:22%;border-radius:50%;background:rgba(0,0,0,.4);filter:blur(1px)}
+.race-horse .dust{position:absolute;left:-.1em;bottom:8%;width:.45em;height:.45em;border-radius:50%;background:rgba(235,210,160,.85);opacity:0;pointer-events:none}
+.race-track.running .race-horse:not(.done) .hbody{animation:raceGallop var(--g,.5s) ease-in-out infinite;animation-delay:var(--d,0s)}
+.race-track.running .race-horse:not(.done) .dust{animation:raceDust .5s ease-out infinite;animation-delay:var(--d,0s)}
+.race-lane.lead .hbody{filter:drop-shadow(0 0 8px #ffd54a) drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+.race-horse.winner .hbody{animation:raceWin .6s ease-in-out infinite}
+@keyframes raceGallop{0%,100%{transform:scaleX(-1) rotateX(var(--up,-12deg)) translateY(0) rotate(-5deg)}50%{transform:scaleX(-1) rotateX(var(--up,-12deg)) translateY(-22%) rotate(6deg)}}
+@keyframes raceDust{0%{opacity:.8;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(-2.2em,-.4em) scale(2)}}
+@keyframes raceWin{0%,100%{transform:scaleX(-1) rotateX(var(--up,-12deg)) translateY(0)}50%{transform:scaleX(-1) rotateX(var(--up,-12deg)) translateY(-45%) rotate(-10deg)}}
+.race-finish{position:absolute;right:0;top:-2px;bottom:-2px;width:10px;background:repeating-linear-gradient(0deg,#fff 0 4px,#000 4px 8px);box-shadow:0 0 8px rgba(255,255,255,.7)}
+`;
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  /* ================= TEMA ARCA ================= */
+  THEME_TITLES.arca = "Ruleta del Arca de Monzón";
+  THEME_LOGOS.arca = "arca.png";
+  $('themeSelect').insertAdjacentHTML('beforeend', '<option value="arca">⚓ Modo Arca de Monzón</option>');
+
+  /* ================= MODO CARRERA ================= */
+  document.querySelector('.tabs').insertAdjacentHTML('beforeend',
+    '<button class="tab" data-mode="race">🐎 Carrera de caballos (beta)</button>');
+
+  document.querySelector('main').insertAdjacentHTML('beforeend', `
+<section id="race" class="mode"><div class="race-layout">
+  <div class="card">
+    <h2>⚙️ Carrera de caballos <span class="badge">BETA</span></h2>
+    <div class="controls">
+      <div><label>Cantidad de caballos (1-100)</label><input type="number" id="raceCount" min="1" max="100" value="8"></div>
+      <div><label>Duración aprox.</label>
+        <select id="raceDur"><option value="10">10 seg</option><option value="20" selected>20 seg</option><option value="30">30 seg</option><option value="60">60 seg</option></select></div>
+      <div class="input-group-list"><label>🐎 Nombres (uno por línea, editables)</label><textarea id="raceNames"></textarea></div>
+    </div>
+    <div class="actions"><button class="btn soft" id="raceNamesReset">↺ Nombres por defecto</button></div>
+  </div>
+  <div>
+    <div class="card">
+      <h2>🏁 Pista</h2>
+      <button class="btn primary spin-button" id="raceGo">🏁 ¡LARGAR!</button>
+      <div id="raceStatus" class="status"></div>
+      <div id="raceTrack" class="race-track"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>🏆 Puestos</h2>
+      <div id="raceResults" class="history-list" style="max-height:none"></div>
+      <div class="actions"><button class="btn soft" id="raceCopy">📋 Copiar puestos</button></div>
+    </div>
+  </div>
+</div></section>`);
+
+  const R = { horses: [], finished: [], running: false, hs: 20, raf: null };
+
+  const tab = document.querySelector('.tab[data-mode="race"]');
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.mode').forEach(m => m.classList.remove('active'));
+    tab.classList.add('active');
+    $('race').classList.add('active');
+    updateHeaderTitle();
+  });
+
+  const names = () => $('raceNames').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+  function setCount(n) {
+    n = Math.min(100, Math.max(1, parseInt(n) || 1));
+    const cur = names().slice(0, n);
+    for (let i = cur.length; i < n; i++) cur.push('Caballo ' + (i + 1));
+    $('raceNames').value = cur.join('\n');
+    $('raceCount').value = n;
+    buildTrack();
+  }
+
+  function buildTrack() {
+    if (R.running) return;
+    let list = names().slice(0, 100);
+    if (!list.length) list = ['Caballo 1'];
+    const n = list.length;
+    const lh = Math.max(16, Math.min(40, Math.floor(420 / n)));
+    R.hs = Math.round(lh * 0.8);
+    R.finished = [];
+    R.horses = list.map((name, i) => ({ name, i, hue: Math.round(i * 360 / n), pos: 0 }));
+    const H = n * lh + 24, tilt = Math.min(16, Math.asin(Math.min(0.28, 90 / H)) * 180 / Math.PI).toFixed(1);
+    $('raceTrack').classList.remove('running');
+    $('raceTrack').innerHTML = `<div class="race-board" style="transform:rotateX(${tilt}deg);--up:-${tilt}deg">` + R.horses.map(h =>
+      `<div class="race-lane" style="height:${lh}px;--c:hsl(${h.hue},80%,55%)">
+        <div class="race-name" style="font-size:${Math.max(9, Math.min(14, lh * 0.6))}px;line-height:${lh}px">${h.i + 1}. ${escapeHTML(h.name)}</div>
+        <div class="race-run"><div class="race-horse" style="font-size:${R.hs}px"><i class="dust"></i><i class="hshadow"></i><span class="hbody">🐎</span></div><div class="race-finish"></div></div>
+      </div>`).join('') + '</div>';
+    R.horses.forEach((h, i) => { h.lane = $('raceTrack').firstChild.children[i]; h.el = h.lane.querySelector('.race-horse'); });
+    $('raceResults').innerHTML = emptyMsg('Todavía no hay resultados.');
+    $('raceStatus').innerHTML = `Listos <strong>${n}</strong> caballo${n > 1 ? 's' : ''}. ¡Apretá LARGAR!`;
+  }
+
+  function renderResults() {
+    $('raceResults').innerHTML = R.finished.map((h, k) =>
+      `<div class="history-item ${k < 3 ? 'tier' : 'match'}">
+        <span><strong>${escapeHTML(h.name)}</strong> <small style="opacity:.7">(#${h.i + 1})</small></span>
+        <b>${k < 3 ? medal(k + 1) + ' ' : ''}${k + 1}º · ${h.t.toFixed(2)}s</b>
+      </div>`).join('');
+  }
+
+  function showPodium() {
+    const top = R.finished.slice(0, 3);
+    document.getElementById('modalCard').className = 'victory tier-modal';
+    document.getElementById('winnerName').className = 'winner-name tier-box';
+    document.getElementById('modalTitle').innerHTML = '🏁 ¡LLEGADA!';
+    document.getElementById('winnerName').innerHTML = top.map((h, k) =>
+      `<div style="margin:6px 0;font-size:${k === 0 ? 20 : 16}px">${medal(k + 1)} <strong>${escapeHTML(h.name)}</strong></div>`).join('') +
+      (R.finished.length > 3 ? '<small style="opacity:.8">Mirá todos los puestos en la pantalla</small>' : '');
+    openModal('https://giphy.com/embed/OdOArbU8HKuWtuoBsf');
+  }
+
+  function setLocked(locked) {
+    R.running = locked;
+    ['raceGo', 'raceCount', 'raceNames', 'raceDur', 'raceNamesReset'].forEach(id => { $(id).disabled = locked; });
+  }
+
+  function startRace() {
+    if (R.running) return;
+    buildTrack();
+    setLocked(true);
+    $('raceTrack').classList.add('running');
+
+    const D = parseInt($('raceDur').value) || 20;
+    const n = R.horses.length;
+    const W = Math.max(50, R.horses[0].el.parentElement.clientWidth - R.hs - 8);
+    R.horses.forEach(h => {
+      h.pos = 0; h.done = false;
+      h.base = 0.9 + Math.random() * 0.2;
+      h.amp = 0.25 + Math.random() * 0.35;
+      h.f = 0.6 + Math.random() * 1.4;
+      h.ph = Math.random() * 6.283;
+      h.el.style.setProperty('--g', (0.55 / h.base).toFixed(2) + 's');
+      h.el.style.setProperty('--d', (-Math.random() * 0.5).toFixed(2) + 's');
+    });
+
+    let last = performance.now(), T = 0, leadId = -1;
+
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now; T += dt;
+
+      let lead = null;
+      R.horses.forEach(h => {
+        if (!h.done) {
+          const sp = Math.max(0.15, h.base * (1 + h.amp * Math.sin(h.ph + T * h.f * 2)) + (Math.random() - 0.5) * 0.5);
+          const prev = h.pos;
+          h.pos += (100 / D) * sp * dt;
+          if (h.pos >= 100) {
+            h.t = T - dt + dt * (100 - prev) / (h.pos - prev);
+            h.pos = 100; h.done = true;
+            R.finished.push(h);
+            h.el.classList.add('done');
+            if (R.finished.length === 1) h.el.classList.add('winner');
+            renderResults();
+          }
+          h.el.style.transform = `translateX(${W * h.pos / 100}px)`;
+        }
+        if (!lead || h.pos > lead.pos) lead = h;
+      });
+
+      if (R.finished.length) lead = R.finished[0];
+      if (n > 1 && lead.i !== leadId && R.finished.length < n) {
+        leadId = lead.i;
+        R.horses.forEach(x => x.lane.classList.remove('lead'));
+        lead.lane.classList.add('lead');
+        $('raceStatus').innerHTML = `🏇 Va primero: <strong>${escapeHTML(lead.name)}</strong>`;
+      }
+
+      if (R.finished.length < n) {
+        R.raf = requestAnimationFrame(frame);
+      } else {
+        setLocked(false);
+        $('raceTrack').classList.remove('running');
+        $('raceStatus').innerHTML = `🏁 ¡Terminó! Ganador: <strong>${escapeHTML(R.finished[0].name)}</strong>`;
+        showPodium();
+      }
+    }
+    R.raf = requestAnimationFrame(frame);
+  }
+
+  $('raceCount').addEventListener('change', e => setCount(e.target.value));
+  $('raceNames').addEventListener('input', () => {
+    if (R.running) return;
+    $('raceCount').value = Math.min(100, Math.max(1, names().length));
+    buildTrack();
+  });
+  $('raceNamesReset').addEventListener('click', () => { $('raceNames').value = ''; setCount($('raceCount').value); });
+  $('raceGo').addEventListener('click', startRace);
+  $('raceCopy').addEventListener('click', async () => {
+    const btn = $('raceCopy');
+    if (!R.finished.length) { flashButton(btn, '⚠️ No hay nada para copiar'); return; }
+    const t = state.raffleTitle.trim();
+    const lines = (t ? [t, ''] : []).concat(R.finished.map((h, k) => `${k + 1}º ${h.name}`));
+    try { await navigator.clipboard.writeText(lines.join('\n')); flashButton(btn, '✅ ¡Copiado!'); }
+    catch (e) { flashButton(btn, '⚠️ No se pudo copiar'); }
+  });
+
+  /* Atajos en modo carrera (Espacio = largar / cerrar cartel). Bloquea los atajos de las otras ruletas. */
+  window.addEventListener('keydown', e => {
+    if (getActiveMode() !== 'race') return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    e.stopImmediatePropagation();
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if ($('victoryOverlay').classList.contains('show')) closeVictory(); else startRace();
+    }
+  }, true);
+
+  setCount(8);
+})();
+
+</script>
 </body>
 </html>
