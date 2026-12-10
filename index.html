@@ -1234,6 +1234,53 @@ html[data-theme="guti"],
 [data-theme="guti"] .footer-credits-container { color: #ffe3e0; }
 [data-theme="guti"] .footer-credits a { color: #ff6a5c; }
 [data-theme="guti"] .footer-copyright { color: #b08a85; }
+
+/* ============ MODO BUDA: naranja claro en lugar del gris azulado ============ */
+[data-theme="buda"] {
+  --theme-bg-gradient:
+    radial-gradient(ellipse at 50% -8%, rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 55%),
+    radial-gradient(circle at 0% 100%, rgba(224,33,58,.60) 0%, transparent 48%),
+    radial-gradient(circle at 100% 85%, rgba(255,176,102,.65) 0%, transparent 45%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,.22) 0 26px, rgba(255,255,255,0) 26px 52px),
+    linear-gradient(170deg, #74c3f0 0%, #bfe4f8 30%, #ffffff 48%, #ffd3a3 74%, #e0213a 100%);
+  --theme-subtitle-color: #ffb870;
+  --theme-wheel-palette: rgba(224,33,58,.72), rgba(255,184,112,.66), rgba(91,184,232,.66), rgba(255,184,112,.66);
+  --azul: #fff0df;
+  --celeste-claro: rgba(255,184,112,.16);
+}
+[data-theme="buda"] header { background: linear-gradient(180deg, rgba(40,20,10,.97), rgba(20,10,5,.95)); box-shadow: 0 6px 30px rgba(255,184,112,.35), 0 2px 0 #ffb870; }
+[data-theme="buda"] .title { text-shadow: 0 0 14px rgba(255,184,112,.85); }
+[data-theme="buda"] .subtitle { text-shadow: 0 0 8px rgba(255,184,112,.7); }
+[data-theme="buda"] .flag,
+[data-theme="buda"] .theme-selector select { background: #2a170c; border-color: #ffb870; }
+[data-theme="buda"] .tab { background: #2a170c; border-color: #7a4e2a; color: #fff0df; }
+[data-theme="buda"] .card,
+[data-theme="buda"] .history,
+[data-theme="buda"] .live-clock-card,
+[data-theme="buda"] .keyboard-shortcuts-card { background: rgba(34,18,9,.88); border-color: rgba(255,184,112,.42); }
+[data-theme="buda"] #breakPrizesConfigCard,
+[data-theme="buda"] #breakPeopleConfigCard { border-color: rgba(255,184,112,.42) !important; }
+[data-theme="buda"] label,
+[data-theme="buda"] .tier-toggle-label { color: #ffc994; }
+[data-theme="buda"] input,
+[data-theme="buda"] select,
+[data-theme="buda"] textarea,
+[data-theme="buda"] .shortcut-item kbd { background: #2a170c; border-color: #7a4e2a; }
+[data-theme="buda"] input:focus,
+[data-theme="buda"] select:focus,
+[data-theme="buda"] textarea:focus { border-color: #ffb870; box-shadow: 0 0 10px rgba(255,184,112,.45); }
+[data-theme="buda"] select option { background: #2a170c; }
+[data-theme="buda"] .status,
+[data-theme="buda"] .badge,
+[data-theme="buda"] .soft { background: rgba(255,184,112,.13); border-color: rgba(255,184,112,.42); }
+[data-theme="buda"] .tier-section { border-color: #ffb870; }
+[data-theme="buda"] canvas { box-shadow: 0 0 0 4px #ffffff, 0 0 35px rgba(224,33,58,.6), 0 0 70px rgba(255,184,112,.5); }
+[data-theme="buda"] .wheel-center::after { background: radial-gradient(circle, #ffffff, #ffb870); }
+[data-theme="buda"] .history-item.match { background: rgba(255,184,112,.14); border-left-color: #ffb870; }
+[data-theme="buda"] .victory { background: #1c0f08; border-color: #ffb870; }
+[data-theme="buda"] .winner-name { background: rgba(255,184,112,.13); border-color: #ffb870; }
+[data-theme="buda"] footer.footer-credits { background: rgba(20,10,5,.96); }
+[data-theme="buda"] .footer-credits a { color: #ffb870; }
 </style>
 </head>
 
@@ -2644,9 +2691,11 @@ function buildListText(mode) {
                 rest.forEach(e => lines.push(`❌ ${plainName(e.id)}`));
             }
         } else {
-            if (winnerId !== null) lines.push(`🏆 Ganador: ${plainName(winnerId)}`, "");
-            lines.push("Eliminados (en orden):");
-            eliminated.forEach((e, k) => lines.push(`${k + 1}. ❌ ${plainName(e.id)}`));
+            const N = state.participants.length;
+            const mk = r => r <= 3 ? medal(r) : "🔹";
+            if (winnerId !== null) lines.push(`🥇 1º puesto: ${plainName(winnerId)}`);
+            eliminated.map((e, j) => ({ id: e.id, r: N - j })).reverse()
+                .forEach(x => lines.push(`${mk(x.r)} ${x.r}º puesto: ${plainName(x.id)}`));
         }
     } else {
         const history = state.break.history;
@@ -2966,10 +3015,18 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
 /* ---- CARRERA DE CABALLOS (canvas con cámara) ---- */
 .race-layout{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
 @media(max-width:949px){.race-layout{grid-template-columns:1fr}}
-.race-wrap{border-radius:12px;border:2px solid var(--theme-header-border);overflow:hidden;margin-top:8px;background:#10201a}
+.race-wrap{border-radius:16px;border:3px solid var(--theme-header-border);overflow:hidden;margin-top:8px;background:linear-gradient(180deg,#0f2a1c,#10201a);box-shadow:0 0 0 3px rgba(255,255,255,.12),0 12px 30px rgba(0,0,0,.45),inset 0 0 40px rgba(0,0,0,.35)}
 .race-scroll{max-height:70vh;overflow-y:auto;overflow-x:hidden}
 #raceCanvas,#raceMini{display:block;width:100%;border-radius:0;box-shadow:none !important;cursor:default;will-change:auto;transform:none}
 #raceMini{height:30px}
+#race .card{border-radius:18px}
+#race .card h2{font-size:18px;letter-spacing:.4px}
+#raceGo{font-size:17px;letter-spacing:1px;padding:14px}
+#raceStatus{font-size:14px;border-radius:999px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent)}
+#raceResults .history-item{padding:8px 10px;font-size:13px;border-radius:10px;border-left-width:6px}
+#raceResults .history-item:nth-child(1){background:linear-gradient(90deg,rgba(255,215,0,.35),transparent);font-size:15px}
+#raceResults .history-item:nth-child(2){background:linear-gradient(90deg,rgba(200,208,220,.3),transparent)}
+#raceResults .history-item:nth-child(3){background:linear-gradient(90deg,rgba(205,127,50,.3),transparent)}
 `;
   const style = document.createElement('style');
   style.textContent = css;
@@ -3016,7 +3073,7 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
   </div>
 </div></section>`);
 
-  const R = { horses: [], finished: [], running: false, raf: null, cam: 0, span: 30, w: 300, h: 300, leadI: -1,
+  const R = { horses: [], finished: [], running: false, raf: null, cam: 0, span: 30, w: 300, h: 300, leadI: -1, conf: [], t: 0, minSpan: 14,
               ctx: $('raceCanvas').getContext('2d'), mc: $('raceMini').getContext('2d') };
   const TAU = Math.PI * 2;
 
@@ -3081,9 +3138,9 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
     R.horses = list.map((name, i) => {
       const hb = 20 + (i * 7) % 12, lb = 24 + (i * 5) % 10;
       return { name, i, hue: Math.round((i * 137.5) % 360), coat: `hsl(${hb},55%,${lb}%)`, coatD: `hsl(${hb},50%,${Math.max(12, lb - 9)}%)`,
-               pos: 0, xw: 0, gp: Math.random(), amp: 0, sp: 1, done: false, fin: 0 };
+               pos: 0, xw: 0, gp: Math.random(), amp: 0, sp: 1, done: false, fin: 0, m: 1, bm: 1, burstT: 0, cool: 0 };
     });
-    R.span = 40; R.cam = R.span * 0.3; R.leadI = -1;
+    R.span = 40; R.cam = R.span * 0.3; R.leadI = -1; R.conf = []; R.t = 0;
     layout();
     $('raceResults').innerHTML = emptyMsg('Todavía no hay resultados.');
     $('raceStatus').innerHTML = `Listos <strong>${n}</strong> caballo${n > 1 ? 's' : ''}. ¡Apretá LARGAR!`;
@@ -3185,7 +3242,7 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
     const c = R.ctx, W = R.w, n = R.horses.length, k = W / R.span;
 
     const g = c.createLinearGradient(0, 0, 0, R.sky);
-    g.addColorStop(0, '#5aa9e6'); g.addColorStop(1, '#cfe9fb');
+    g.addColorStop(0, '#3f8fe0'); g.addColorStop(0.7, '#9fd4f5'); g.addColorStop(1, '#ffe2b0');
     c.fillStyle = g; c.fillRect(0, 0, W, R.sky);
 
     c.fillStyle = '#4f8a5a'; c.beginPath(); c.moveTo(0, R.sky);
@@ -3195,14 +3252,25 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
     }
     c.lineTo(W, R.sky); c.closePath(); c.fill();
 
-    const sy = R.sky * 0.55, sh = R.sky * 0.38, off = R.cam * k * 0.45;
-    c.fillStyle = '#39405a'; c.fillRect(0, sy, W, sh);
-    for (let x = -((off % 7) + 7); x < W; x += 7) {
-      const id = Math.floor((x + off) / 7);
-      for (let r = 0; r < 3; r++) {
-        const hs = (Math.imul(id, 73856093) ^ Math.imul(r + 1, 19349663)) >>> 0;
-        c.fillStyle = `hsl(${hs % 360},70%,${45 + ((hs >> 8) % 25)}%)`;
-        c.fillRect(x, sy + 3 + r * (sh - 6) / 3, 4, 3);
+    const sy = R.sky * 0.5, sh = R.sky * 0.42, off = R.cam * k * 0.45, T0 = R.t || 0;
+    c.fillStyle = 'rgba(255,243,176,.28)'; c.beginPath(); c.arc(W * 0.86, R.sky * 0.26, R.sky * 0.2, 0, TAU); c.fill();
+    c.fillStyle = '#fff3b0'; c.beginPath(); c.arc(W * 0.86, R.sky * 0.26, R.sky * 0.12, 0, TAU); c.fill();
+    for (let q = 0; q < 5; q++) {
+      const cx = ((q * 0.43 * W - R.cam * k * 0.06 - T0 * 4) % (W * 1.4) + W * 1.4) % (W * 1.4) - W * 0.2;
+      const cy = R.sky * (0.1 + (q % 3) * 0.09), cr = R.sky * 0.07;
+      c.fillStyle = 'rgba(255,255,255,.85)';
+      [[0, 0, 1], [cr * 1.1, cr * .2, .8], [-cr * 1.1, cr * .25, .7]].forEach(p => { c.beginPath(); c.arc(cx + p[0], cy + p[1], cr * p[2], 0, TAU); c.fill(); });
+    }
+    const sg = c.createLinearGradient(0, sy, 0, sy + sh); sg.addColorStop(0, '#4a5278'); sg.addColorStop(1, '#262c48');
+    c.fillStyle = sg; c.fillRect(0, sy, W, sh);
+    c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(0, sy, W, 2);
+    for (let r = 0; r < 4; r++) {
+      const ry = sy + 8 + r * (sh - 12) / 4;
+      for (let x = -((off % 8) + 8); x < W; x += 8) {
+        const id = Math.floor((x + off) / 8), hs = (Math.imul(id, 73856093) ^ Math.imul(r + 1, 19349663)) >>> 0;
+        const jump = R.running && hs % 7 === 0 ? Math.abs(Math.sin(T0 * 7 + hs)) * 3 : 0;
+        c.fillStyle = `hsl(${(hs >> 4) % 360},60%,40%)`; c.fillRect(x + 1, ry + 2 - jump, 6, 4);
+        c.fillStyle = `hsl(${hs % 360},65%,${50 + ((hs >> 8) % 20)}%)`; c.beginPath(); c.arc(x + 4, ry - jump, 3, 0, TAU); c.fill();
       }
     }
 
@@ -3212,6 +3280,7 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
     const wl = R.cam - 0.6 * W / (k * 0.72), wr = R.cam + 0.4 * W / (k * 0.72);
     for (let wx = Math.floor(wl / 4) * 4; wx < wr; wx += 4) {
       const x = px(wx, d0); c.fillStyle = '#fff'; c.fillRect(x - 1.5, R.sky - 13, 3, 6);
+      c.fillStyle = `hsl(${(wx * 37) % 360},80%,55%)`; c.beginPath(); c.moveTo(x, R.sky - 13); c.lineTo(x + 9, R.sky - 10); c.lineTo(x, R.sky - 7); c.fill();
       if (wx >= 0 && wx <= 100 && wx % 10 === 0) { c.fillStyle = '#fff'; c.fillText(wx === 100 ? 'META' : (wx * 10) + ' m', x, R.sky - 15); }
     }
 
@@ -3219,8 +3288,8 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
       const h = R.horses[i], y0 = R.ly[i], lh = R.lh[i], d = R.d[i], kk = k * (0.72 + 0.28 * d);
       const wMin = R.cam - 0.6 * W / kk - 5, wMax = R.cam + 0.4 * W / kk + 5;
 
-      for (let wx = Math.floor(wMin / 5) * 5; wx < wMax; wx += 5) {
-        const alt = (wx / 5) & 1, xa = px(wx, d), xb = px(wx + 5, d);
+      for (let wx = Math.floor(wMin / 2) * 2; wx < wMax; wx += 2) {
+        const alt = (wx / 2) & 1, xa = px(wx, d), xb = px(wx + 2, d);
         c.fillStyle = wx < 0 ? (alt ? '#c2aa72' : '#b79f68') : wx >= 105 ? (alt ? '#5d8f45' : '#528139') : (alt ? '#a9814f' : '#9a7345');
         c.fillRect(xa, y0, xb - xa + 1, lh + 0.5);
       }
@@ -3238,13 +3307,37 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
       c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(0, y0 + lh - 1, W, 1.5);
 
       const S = Math.min(130, lh * 1.9), x = px(h.xw, d), gy = y0 + lh * 0.88;
+      if (h.m > 1.3 && !h.done) {
+        c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.5;
+        for (let q = 0; q < 4; q++) { const ly = gy - S * (0.1 + q * 0.12), lx = x - S * 0.5; c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx - S * (0.5 + 0.2 * q), ly); c.stroke(); }
+      }
       drawHorse(c, x, gy, S, h);
+      if (h.done) {
+        const rk = R.finished.indexOf(h) + 1;
+        c.fillStyle = rk <= 3 ? ['#ffd700', '#cfd6df', '#cd7f32'][rk - 1] : '#fff';
+        c.beginPath(); c.arc(x, gy - S * 0.85, S * 0.13, 0, TAU); c.fill();
+        c.fillStyle = '#000'; c.font = `900 ${S * 0.15}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(rk, x, gy - S * 0.85);
+      }
+      if (lh >= 14) {
+        const fs = Math.min(12, lh * 0.55), my = y0 + lh * 0.5;
+        c.font = `800 ${fs}px sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle';
+        const tw = Math.min(W * 0.28, c.measureText(`${i + 1}. ${h.name}`).width + 14);
+        c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(0, my - fs * 0.8, tw, fs * 1.6);
+        c.fillStyle = `hsl(${h.hue},85%,55%)`; c.fillRect(0, my - fs * 0.8, 4, fs * 1.6);
+        c.fillStyle = '#fff'; c.fillText(`${i + 1}. ${h.name}`, 8, my, tw - 10);
+      }
     }
+
+    const fa = px(100, d0), ah = R.sky * 0.5;
+    c.fillStyle = '#fff'; c.fillRect(fa - 3, R.sky - ah, 5, ah); c.fillRect(fa + 17, R.sky - ah, 5, ah);
+    c.fillStyle = '#e53935'; c.fillRect(fa - 8, R.sky - ah - 14, 36, 18);
+    c.fillStyle = '#fff'; c.font = '900 10px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('META', fa + 10, R.sky - ah - 5);
 
     const gy0 = R.h - R.grass, off2 = R.cam * k * 1.35;
     for (let x = -((off2 % 80) + 80); x < W; x += 40) {
       c.fillStyle = ((Math.round((x + off2) / 40)) & 1) ? '#2f6b2f' : '#37773a'; c.fillRect(x, gy0, 41, R.grass);
     }
+    (R.conf || []).forEach(p => { c.fillStyle = `hsl(${p.c},90%,60%)`; c.fillRect(p.x, p.y, 4, 7); });
     drawMini();
   }
 
@@ -3294,26 +3387,40 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
     const D = parseInt($('raceDur').value) || 20;
     const n = R.horses.length;
     R.horses.forEach(h => {
-      h.base = 0.9 + Math.random() * 0.2;
-      h.amp0 = 0.25 + Math.random() * 0.35;
-      h.f = 0.6 + Math.random() * 1.4;
+      h.base = 0.97 + Math.random() * 0.06;
+      h.amp0 = 0.06 + Math.random() * 0.06;
+      h.f = 0.5 + Math.random() * 1.0;
       h.ph = Math.random() * 6.283;
+      h.m = 1; h.burstT = 0; h.bm = 1;
+      h.cool = 0.08 * D + Math.random() * 0.28 * D;
     });
+    R.minSpan = Math.min(40, Math.max(8, 300 / D));
 
     let last = performance.now(), T = 0, endT = null, leadId = -1;
 
     function frame(now) {
       const dt = Math.min(0.05, (now - last) / 1000);
-      last = now; T += dt;
+      last = now; T += dt; R.t = T;
+      R.conf = R.conf.filter(p => (p.l -= dt) > 0);
+      R.conf.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 180 * dt; });
 
       let maxPos = 0, minPos = 100, leadH = null;
       R.horses.forEach(h => {
         if (!h.done) {
-          const sp = Math.max(0.15, h.base * (1 + h.amp0 * Math.sin(h.ph + T * h.f * 2)) + (Math.random() - 0.5) * 0.5);
+          h.cool -= dt;
+          if (h.burstT > 0) h.burstT -= dt;
+          else if (h.cool <= 0) {
+            const boost = Math.random() < 0.8;
+            h.burstT = Math.min(4, Math.max(1.2, D * 0.04)) * (0.7 + Math.random() * 0.8);
+            h.bm = boost ? 1.7 + Math.random() * 0.6 : 0.6;
+            h.cool = h.burstT + D * (0.1 + Math.random() * 0.25);
+          }
+          h.m += ((h.burstT > 0 ? h.bm : 1) - h.m) * (1 - Math.exp(-dt * 3));
+          const sp = Math.max(0.3, h.base * h.m * (1 + h.amp0 * Math.sin(h.ph + T * h.f * 2)) / 1.1);
           const prev = h.pos;
           h.pos += (100 / D) * sp * dt;
           h.sp = sp;
-          h.gp += dt * (1.5 + 1.0 * sp);
+          h.gp += dt * Math.min(4.2, Math.max(0.8, (100 / D) * sp * (R.w / R.span) * (0.72 + 0.28 * R.d[h.i]) / (Math.min(130, R.lh[h.i] * 1.9) * 1.6)));
           h.amp = 1;
           h.xw = h.pos;
           if (h.pos >= 100) {
@@ -3321,6 +3428,7 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
             h.pos = 100; h.done = true; h.xw = 100;
             R.finished.push(h);
             renderResults();
+            if (R.finished.length <= 3) for (let q = 0; q < 40; q++) R.conf.push({ x: R.w * (0.5 + Math.random() * 0.4), y: R.h * Math.random() * 0.3, vx: (Math.random() - .5) * 120, vy: Math.random() * 60, c: Math.floor(Math.random() * 360), l: 2.5 });
           }
         } else {
           h.fin += dt;
@@ -3333,7 +3441,7 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
       });
 
       /* cámara: sigue al líder, se aleja si el pelotón se estira y frena en la meta */
-      const tSpan = Math.min(100, Math.max(40, (maxPos - minPos) / 0.5));
+      const tSpan = Math.min(100, Math.max(R.minSpan, (maxPos - minPos) / 0.5));
       R.span += (tSpan - R.span) * (1 - Math.exp(-dt * 3));
       let tcam = Math.max(R.span * 0.3, maxPos);
       tcam = Math.min(tcam, 100 - R.span * 0.2);
