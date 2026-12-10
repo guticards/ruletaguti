@@ -75,73 +75,123 @@ html[data-theme="neutro"],
   --theme-wheel-empty: #f0f0f0;
 }
 
-/* Modo Buda (Celeste cielo, Dorado sol, Rojo y Blanco) */
+/* Modo Buda (negro azulado, rojo, blanco y celeste) */
 [data-theme="buda"] {
   --theme-bg-gradient:
-    radial-gradient(circle at 50% -5%, rgba(255, 214, 102, 0.95) 0%, rgba(255, 190, 60, 0.35) 22%, transparent 45%),
-    repeating-conic-gradient(from 0deg at 50% -8%, rgba(255, 176, 32, 0.28) 0deg 5deg, transparent 5deg 12deg),
-    linear-gradient(180deg, #7fc0ee 0%, #bfe0f7 55%, #ffffff 100%);
-  --theme-header-border: #f5a623;
-  --theme-title-color: #2b1a0a;
-  --theme-subtitle-color: #d62839;
-  --theme-tab-active-bg: linear-gradient(135deg, #d62839, #f5a623);
-  --theme-btn-primary-bg: linear-gradient(135deg, #d62839, #f5a623);
-  --theme-wheel-stroke: #1a1a1a;
-  --theme-wheel-slice-even: #f6a821;
-  --theme-wheel-slice-odd: #d62839;
-  --theme-wheel-text-even: #2a1400;
+    radial-gradient(ellipse at 50% -8%, rgba(255,255,255,.85) 0%, rgba(255,255,255,0) 55%),
+    radial-gradient(circle at 0% 100%, rgba(224,33,58,.60) 0%, transparent 48%),
+    radial-gradient(circle at 100% 85%, rgba(224,33,58,.38) 0%, transparent 42%),
+    repeating-linear-gradient(135deg, rgba(255,255,255,.22) 0 26px, rgba(255,255,255,0) 26px 52px),
+    linear-gradient(170deg, #74c3f0 0%, #bfe4f8 32%, #ffffff 52%, #f4a6b0 76%, #e0213a 100%);
+  --theme-header-border: #e0213a;
+  --theme-title-color: #ffffff;
+  --theme-subtitle-color: #75c6f0;
+  --theme-tab-active-bg: linear-gradient(135deg, #e0213a, #9c1226);
+  --theme-btn-primary-bg: linear-gradient(135deg, #e0213a, #a3162a);
+  --theme-wheel-stroke: #ffffff;
+  --theme-wheel-slice-even: #e0213a;
+  --theme-wheel-slice-odd: #75c6f0;
+  --theme-wheel-text-even: #ffffff;
   --theme-wheel-text-odd: #ffffff;
-  --theme-wheel-palette: ;
-  --theme-wheel-text-stroke: ;
-  --theme-wheel-empty: #fff4d6;
+  --theme-wheel-palette: rgba(224,33,58,.72), rgba(255,255,255,.55), rgba(91,184,232,.66), rgba(255,255,255,.55);
+  --theme-wheel-text-stroke: rgba(0,0,0,.85);
+  --theme-wheel-empty: rgba(8,12,24,.85);
+  --azul: #dff2ff;
+  --rojo: #ff6b7d;
+  --celeste-claro: rgba(117,198,240,.16);
+}
+html[data-theme="buda"], [data-theme="buda"] body { background-color: #bfe4f8; background-attachment: fixed; }
+
+[data-theme="buda"] .wheel-box::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #0a1020 url("buda.jpeg") center / cover no-repeat;
+  filter: blur(7px);
+  clip-path: circle(45.5% at 50% 50%);
 }
 
-html[data-theme="buda"],
-[data-theme="buda"] body { background-attachment: fixed; }
-
-[data-theme="buda"] header {
-  background: linear-gradient(180deg, #ffffff 0%, #dff1fc 100%);
-  border-bottom: 5px solid #f5a623;
-}
-[data-theme="buda"] .title { text-shadow: 1px 1px 0 #ffd54d; }
+[data-theme="buda"] header { background: linear-gradient(180deg, rgba(10,14,28,.97), rgba(4,7,14,.95)); border-bottom: 4px solid #e0213a; box-shadow: 0 6px 30px rgba(224,33,58,.35), 0 2px 0 #75c6f0; }
+[data-theme="buda"] .title { text-shadow: 0 0 14px rgba(224,33,58,.85); letter-spacing: .5px; }
 [data-theme="buda"] .title::before { content: "👑 "; }
-[data-theme="buda"] .logo-title img {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 2px solid #f5a623;
-  background: #bfe0f7;
-}
-[data-theme="buda"] .flag { background: #dff1fc; border: 2px solid #f5a623; }
-[data-theme="buda"] .tab { border-color: #f5c14b; color: #7a1020; }
-[data-theme="buda"] .tab.active { color: #ffffff; border-color: transparent; }
+[data-theme="buda"] .subtitle { text-shadow: 0 0 8px rgba(117,198,240,.7); }
+[data-theme="buda"] .logo-title img { width: 54px; height: 54px; object-fit: cover; border-radius: 50%; background: #0a1020; border: 2px solid #ffffff; box-shadow: 0 0 14px rgba(224,33,58,.85), 0 0 22px rgba(117,198,240,.5); }
+[data-theme="buda"] .flag { background: #0d1426; border: 2px solid #75c6f0; }
+[data-theme="buda"] .theme-selector select { background: #0d1426; color: #fff; border-color: #75c6f0; }
+
+[data-theme="buda"] .tab { background: #0d1426; border-color: #2c4a66; color: #dff2ff; }
+[data-theme="buda"] .tab.active { color: #fff; border-color: #ffffff; box-shadow: 0 0 16px rgba(224,33,58,.7), 0 0 10px rgba(117,198,240,.45); }
+
 [data-theme="buda"] .card,
 [data-theme="buda"] .history,
 [data-theme="buda"] .live-clock-card,
 [data-theme="buda"] .keyboard-shortcuts-card {
-  border-color: #f5c14b;
-  box-shadow: 0 10px 30px rgba(214, 120, 20, 0.18);
+  background: rgba(10,15,30,.88);
+  border: 1px solid rgba(117,198,240,.38);
+  box-shadow: 0 10px 30px rgba(0,0,0,.55), 0 0 22px rgba(224,33,58,.16);
 }
-[data-theme="buda"] .live-clock-card { color: #7a1020; }
-[data-theme="buda"] .pointer { border-top-color: #d62839; }
-[data-theme="buda"] .wheel-center { border-color: #1a1a1a; }
-[data-theme="buda"] .wheel-center::after { background: linear-gradient(135deg, #f5a623, #ffffff); }
-[data-theme="buda"] canvas { box-shadow: 0 8px 20px rgba(245, 166, 35, 0.55); }
+[data-theme="buda"] #breakPrizesConfigCard,
+[data-theme="buda"] #breakPeopleConfigCard { border-color: rgba(117,198,240,.38) !important; }
+[data-theme="buda"] .keyboard-shortcuts-card { border-left: 4px solid #e0213a; }
+[data-theme="buda"] .live-clock-card { color: #dff2ff; }
+[data-theme="buda"] .card h2,
+[data-theme="buda"] .history h2 { color: #fff; text-shadow: 0 0 10px rgba(117,198,240,.55); }
+[data-theme="buda"] label { color: #8fd2f5; }
+
+[data-theme="buda"] input,
+[data-theme="buda"] select,
+[data-theme="buda"] textarea { background: #0d1426; color: #fff; border-color: #2c4a66; }
+[data-theme="buda"] input:focus,
+[data-theme="buda"] select:focus,
+[data-theme="buda"] textarea:focus { border-color: #e0213a; box-shadow: 0 0 10px rgba(224,33,58,.4); }
+[data-theme="buda"] input::placeholder,
+[data-theme="buda"] textarea::placeholder { color: #6a869f; }
+[data-theme="buda"] select option { background: #0d1426; color: #fff; }
 [data-theme="buda"] .status,
-[data-theme="buda"] .badge {
-  background: #fff4d6;
-  border-color: #f5c14b;
-  color: #7a1020;
+[data-theme="buda"] .badge { background: rgba(117,198,240,.12); border-color: rgba(117,198,240,.4); color: #fff; }
+[data-theme="buda"] .tier-section { background: rgba(255,255,255,.05); border-color: #75c6f0; }
+[data-theme="buda"] .tier-toggle-label { color: #8fd2f5; }
+
+[data-theme="buda"] .primary { border: 1px solid rgba(255,255,255,.75); text-shadow: 0 1px 2px rgba(0,0,0,.5); box-shadow: 0 0 14px rgba(224,33,58,.55); }
+[data-theme="buda"] .spin-button { animation: budaPulse 2.4s ease-in-out infinite; }
+[data-theme="buda"] .spin-button:disabled { animation: none; }
+@keyframes budaPulse {
+  0%, 100% { box-shadow: 0 0 12px rgba(224,33,58,.45), 0 0 0 0 rgba(117,198,240,0); }
+  50%      { box-shadow: 0 0 26px rgba(224,33,58,.95), 0 0 0 3px rgba(117,198,240,.4); }
 }
-[data-theme="buda"] .soft {
-  background: #fff4d6;
-  color: #7a1020;
-  border: 1px solid #f5c14b;
-}
-[data-theme="buda"] .victory { border-color: #f5a623; }
-[data-theme="buda"] .victory h2 { color: #d62839; }
-[data-theme="buda"] .winner-name { background: #fff4d6; border-color: #f5a623; }
-[data-theme="buda"] footer.footer-credits { border-top: 4px solid #f5a623; }
+[data-theme="buda"] .soft { background: rgba(255,255,255,.07); color: #e6f5ff; border: 1px solid rgba(117,198,240,.4); }
+[data-theme="buda"] .danger { background: rgba(224,33,58,.15); color: #ff9aa7; border: 1px solid rgba(224,33,58,.45); }
+
+[data-theme="buda"] canvas { box-shadow: 0 0 0 4px #ffffff, 0 0 35px rgba(224,33,58,.65), 0 0 70px rgba(117,198,240,.4); }
+[data-theme="buda"] .pointer { border-top-color: #ffffff; filter: drop-shadow(0 0 6px rgba(224,33,58,.95)); }
+[data-theme="buda"] .wheel-center { background: #0a1020; border-color: #ffffff; box-shadow: 0 0 16px rgba(224,33,58,.8); }
+[data-theme="buda"] .wheel-center::after { background: radial-gradient(circle, #ffffff, #75c6f0); }
+
+[data-theme="buda"] .person.eliminated { background: rgba(224,33,58,.12); }
+[data-theme="buda"] .person.eliminated .pname { color: #ff8a97; }
+[data-theme="buda"] .history-item { background: rgba(224,33,58,.12); color: #e6f5ff; border-left-color: #e0213a; }
+[data-theme="buda"] .history-item.tier { background: rgba(255,255,255,.10); border-left-color: #ffffff; }
+[data-theme="buda"] .history-item.match { background: rgba(117,198,240,.12); border-left-color: #75c6f0; }
+[data-theme="buda"] .shortcut-item kbd { background: #0d1426; border-color: #2c4a66; color: #75c6f0; }
+
+[data-theme="buda"] .overlay { background: rgba(0,0,0,.8); }
+[data-theme="buda"] .victory { background: #0a1020; border-color: #75c6f0; box-shadow: 0 0 40px rgba(224,33,58,.5), 0 0 30px rgba(117,198,240,.3), 0 20px 60px rgba(0,0,0,.6); }
+[data-theme="buda"] .victory h2,
+[data-theme="buda"] .victory.tier-modal h2 { color: #fff; text-shadow: 0 0 12px rgba(224,33,58,.7); }
+[data-theme="buda"] .victory.tier-modal { border-color: #ffffff; }
+[data-theme="buda"] .victory.eliminated-modal { border-color: #e0213a; }
+[data-theme="buda"] .victory.eliminated-modal h2 { color: #ff8a97; text-shadow: none; }
+[data-theme="buda"] .winner-name { background: rgba(117,198,240,.12); border-color: #75c6f0; color: #fff; }
+[data-theme="buda"] .winner-name.tier-box { background: rgba(255,255,255,.08); border-color: #fff; color: #fff; }
+[data-theme="buda"] .winner-name.eliminated-box { background: rgba(224,33,58,.1); border-color: #e0213a; color: #ff9aa7; }
+[data-theme="buda"] .winner-name small { color: #e6f5ff !important; }
+
+[data-theme="buda"] footer.footer-credits { background: rgba(4,7,14,.96); border-top: 3px solid #e0213a; }
+[data-theme="buda"] .footer-credits-container { color: #e6f5ff; }
+[data-theme="buda"] .footer-credits a { color: #75c6f0; }
+[data-theme="buda"] .footer-copyright { color: #8aa3b8; }
 
 * {
   box-sizing: border-box;
@@ -2020,7 +2070,7 @@ function getThemeColors() {
         stroke: g('--theme-wheel-stroke'),
         textStroke: g('--theme-wheel-text-stroke'),
         empty: g('--theme-wheel-empty') || "#eceef1",
-        palette: g('--theme-wheel-palette').split(',').map(s => s.trim()).filter(Boolean)
+        palette: g('--theme-wheel-palette').split(/,(?![^(]*\))/).map(s => s.trim()).filter(Boolean)
     };
 }
 
@@ -2843,7 +2893,7 @@ applyTheme("guti");
 </script>
 
 <script>
-/* Modo Arca de Monzón + Carrera de caballos (beta) */
+/* Modo Arca de Monzón + Carrera de caballos (beta, versión dinámica) */
 (function () {
   const $ = id => document.getElementById(id);
 
@@ -2913,27 +2963,13 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
 [data-theme="arca"] .footer-credits a{color:#f2cf7a}
 [data-theme="arca"] .footer-copyright{color:#a89870}
 
-/* ---- CARRERA DE CABALLOS ---- */
+/* ---- CARRERA DE CABALLOS (canvas con cámara) ---- */
 .race-layout{display:grid;grid-template-columns:320px 1fr;gap:16px;align-items:start}
 @media(max-width:949px){.race-layout{grid-template-columns:1fr}}
-.race-track{max-height:70vh;overflow-y:auto;overflow-x:hidden;border-radius:12px;border:2px solid var(--theme-header-border);background:linear-gradient(180deg,#2f6b2f,#1f4d1f);margin-top:8px;perspective:1400px;perspective-origin:50% 0}
-.race-board{transform-origin:50% 0;transform-style:preserve-3d;padding:6px 4% 18px}
-.race-lane{position:relative;display:flex;align-items:center;transform-style:preserve-3d;background:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 60px,rgba(255,255,255,.05) 60px 120px),linear-gradient(180deg,#9a7646,#7d5d36);border-bottom:2px solid rgba(255,255,255,.55);box-shadow:inset 0 3px 6px rgba(0,0,0,.28)}
-.race-name{flex:0 0 clamp(80px,20%,170px);align-self:stretch;padding:0 6px;font-weight:800;color:#fff;background:rgba(0,0,0,.55);text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:5px solid var(--c)}
-.race-lane.lead .race-name{background:rgba(255,200,0,.6);color:#1a1200;text-shadow:none}
-.race-run{position:relative;flex:1;height:100%;transform-style:preserve-3d}
-.race-horse{position:absolute;left:0;bottom:6%;line-height:1;transform-style:preserve-3d}
-.race-horse .hbody{display:block;transform-origin:50% 100%;transform:scaleX(-1) rotateX(var(--up,-12deg));filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
-.race-horse .hshadow{position:absolute;left:5%;right:5%;bottom:-6%;height:22%;border-radius:50%;background:rgba(0,0,0,.4);filter:blur(1px)}
-.race-horse .dust{position:absolute;left:-.1em;bottom:8%;width:.45em;height:.45em;border-radius:50%;background:rgba(235,210,160,.85);opacity:0;pointer-events:none}
-.race-track.running .race-horse:not(.done) .hbody{animation:raceGallop var(--g,.5s) ease-in-out infinite;animation-delay:var(--d,0s)}
-.race-track.running .race-horse:not(.done) .dust{animation:raceDust .5s ease-out infinite;animation-delay:var(--d,0s)}
-.race-lane.lead .hbody{filter:drop-shadow(0 0 8px #ffd54a) drop-shadow(0 3px 3px rgba(0,0,0,.45))}
-.race-horse.winner .hbody{animation:raceWin .6s ease-in-out infinite}
-@keyframes raceGallop{0%,100%{transform:scaleX(-1) rotateX(var(--up,-12deg)) translateY(0) rotate(-5deg)}50%{transform:scaleX(-1) rotateX(var(--up,-12deg)) translateY(-22%) rotate(6deg)}}
-@keyframes raceDust{0%{opacity:.8;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(-2.2em,-.4em) scale(2)}}
-@keyframes raceWin{0%,100%{transform:scaleX(-1) rotateX(var(--up,-12deg)) translateY(0)}50%{transform:scaleX(-1) rotateX(var(--up,-12deg)) translateY(-45%) rotate(-10deg)}}
-.race-finish{position:absolute;right:0;top:-2px;bottom:-2px;width:10px;background:repeating-linear-gradient(0deg,#fff 0 4px,#000 4px 8px);box-shadow:0 0 8px rgba(255,255,255,.7)}
+.race-wrap{border-radius:12px;border:2px solid var(--theme-header-border);overflow:hidden;margin-top:8px;background:#10201a}
+.race-scroll{max-height:70vh;overflow-y:auto;overflow-x:hidden}
+#raceCanvas,#raceMini{display:block;width:100%;border-radius:0;box-shadow:none !important;cursor:default;will-change:auto;transform:none}
+#raceMini{height:30px}
 `;
   const style = document.createElement('style');
   style.textContent = css;
@@ -2945,6 +2981,8 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
   $('themeSelect').insertAdjacentHTML('beforeend', '<option value="arca">⚓ Modo Arca de Monzón</option>');
 
   /* ================= MODO CARRERA ================= */
+  const DURS = [1]; for (let s = 20; s <= 180; s += 20) DURS.push(s);
+
   document.querySelector('.tabs').insertAdjacentHTML('beforeend',
     '<button class="tab" data-mode="race">🐎 Carrera de caballos (beta)</button>');
 
@@ -2954,8 +2992,8 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
     <h2>⚙️ Carrera de caballos <span class="badge">BETA</span></h2>
     <div class="controls">
       <div><label>Cantidad de caballos (1-100)</label><input type="number" id="raceCount" min="1" max="100" value="8"></div>
-      <div><label>Duración aprox.</label>
-        <select id="raceDur"><option value="10">10 seg</option><option value="20" selected>20 seg</option><option value="30">30 seg</option><option value="60">60 seg</option></select></div>
+      <div><label>Duración aprox. de la carrera</label>
+        <select id="raceDur">${DURS.map(s => `<option value="${s}"${s === 60 ? ' selected' : ''}>${s} seg</option>`).join('')}</select></div>
       <div class="input-group-list"><label>🐎 Nombres (uno por línea, editables)</label><textarea id="raceNames"></textarea></div>
     </div>
     <div class="actions"><button class="btn soft" id="raceNamesReset">↺ Nombres por defecto</button></div>
@@ -2965,7 +3003,10 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
       <h2>🏁 Pista</h2>
       <button class="btn primary spin-button" id="raceGo">🏁 ¡LARGAR!</button>
       <div id="raceStatus" class="status"></div>
-      <div id="raceTrack" class="race-track"></div>
+      <div class="race-wrap">
+        <canvas id="raceMini"></canvas>
+        <div class="race-scroll" id="raceScroll"><canvas id="raceCanvas"></canvas></div>
+      </div>
     </div>
     <div class="card" style="margin-top:12px">
       <h2>🏆 Puestos</h2>
@@ -2975,7 +3016,9 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
   </div>
 </div></section>`);
 
-  const R = { horses: [], finished: [], running: false, hs: 20, raf: null };
+  const R = { horses: [], finished: [], running: false, raf: null, cam: 0, span: 30, w: 300, h: 300, leadI: -1,
+              ctx: $('raceCanvas').getContext('2d'), mc: $('raceMini').getContext('2d') };
+  const TAU = Math.PI * 2;
 
   const tab = document.querySelector('.tab[data-mode="race"]');
   tab.addEventListener('click', () => {
@@ -2984,6 +3027,7 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
     tab.classList.add('active');
     $('race').classList.add('active');
     updateHeaderTitle();
+    draw();
   });
 
   const names = () => $('raceNames').value.split('\n').map(s => s.trim()).filter(Boolean);
@@ -2997,25 +3041,225 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
     buildTrack();
   }
 
+  /* ---------- Geometría (pseudo-3D: carriles lejanos más finos y comprimidos) ---------- */
+  function layout() {
+    const n = R.horses.length;
+    const base = Math.max(14, Math.min(72, Math.floor(520 / n)));
+    R.sky = Math.round(Math.max(90, base * 1.8));
+    R.grass = 26;
+    R.ly = []; R.lh = []; R.d = [];
+    let y = R.sky;
+    for (let i = 0; i < n; i++) {
+      const d = n > 1 ? i / (n - 1) : 1;
+      const lh = base * (0.74 + 0.26 * d);
+      R.ly.push(y); R.lh.push(lh); R.d.push(d);
+      y += lh;
+    }
+    R.h = Math.ceil(y + R.grass);
+  }
+
+  function fit() {
+    const W = Math.max(300, $('raceScroll').clientWidth || 300);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cv = $('raceCanvas'), mv = $('raceMini');
+    R.w = W;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(R.h * dpr)) {
+      cv.width = Math.round(W * dpr); cv.height = Math.round(R.h * dpr);
+      cv.style.height = R.h + 'px';
+    }
+    if (mv.width !== Math.round(W * dpr)) { mv.width = Math.round(W * dpr); mv.height = Math.round(30 * dpr); }
+    R.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    R.mc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
   function buildTrack() {
     if (R.running) return;
     let list = names().slice(0, 100);
     if (!list.length) list = ['Caballo 1'];
     const n = list.length;
-    const lh = Math.max(16, Math.min(40, Math.floor(420 / n)));
-    R.hs = Math.round(lh * 0.8);
     R.finished = [];
-    R.horses = list.map((name, i) => ({ name, i, hue: Math.round(i * 360 / n), pos: 0 }));
-    const H = n * lh + 24, tilt = Math.min(16, Math.asin(Math.min(0.28, 90 / H)) * 180 / Math.PI).toFixed(1);
-    $('raceTrack').classList.remove('running');
-    $('raceTrack').innerHTML = `<div class="race-board" style="transform:rotateX(${tilt}deg);--up:-${tilt}deg">` + R.horses.map(h =>
-      `<div class="race-lane" style="height:${lh}px;--c:hsl(${h.hue},80%,55%)">
-        <div class="race-name" style="font-size:${Math.max(9, Math.min(14, lh * 0.6))}px;line-height:${lh}px">${h.i + 1}. ${escapeHTML(h.name)}</div>
-        <div class="race-run"><div class="race-horse" style="font-size:${R.hs}px"><i class="dust"></i><i class="hshadow"></i><span class="hbody">🐎</span></div><div class="race-finish"></div></div>
-      </div>`).join('') + '</div>';
-    R.horses.forEach((h, i) => { h.lane = $('raceTrack').firstChild.children[i]; h.el = h.lane.querySelector('.race-horse'); });
+    R.horses = list.map((name, i) => {
+      const hb = 20 + (i * 7) % 12, lb = 24 + (i * 5) % 10;
+      return { name, i, hue: Math.round((i * 137.5) % 360), coat: `hsl(${hb},55%,${lb}%)`, coatD: `hsl(${hb},50%,${Math.max(12, lb - 9)}%)`,
+               pos: 0, xw: 0, gp: Math.random(), amp: 0, sp: 1, done: false, fin: 0 };
+    });
+    R.span = 40; R.cam = R.span * 0.3; R.leadI = -1;
+    layout();
     $('raceResults').innerHTML = emptyMsg('Todavía no hay resultados.');
     $('raceStatus').innerHTML = `Listos <strong>${n}</strong> caballo${n > 1 ? 's' : ''}. ¡Apretá LARGAR!`;
+    draw();
+  }
+
+  /* ---------- Dibujo del caballo (marrón, patas articuladas, manta de color con el nombre en el lomo) ---------- */
+  function drawHorse(c, x, gy, S, h) {
+    const ph = h.gp, amp = h.amp;
+    const bob = -Math.abs(Math.sin(ph * TAU)) * S * 0.035 * amp;
+    const u = S * 0.25, l = S * 0.27, hipY = -(u + l) * 0.93 + bob, by = hipY - S * 0.06;
+    const lw = Math.max(1.4, S * 0.055);
+    const coat = h.coat, coatD = h.coatD, dark = '#1e130c', tag = `hsl(${h.hue},85%,48%)`;
+    const P = (a, b) => [S * a, by + S * b];
+    const poly = (pts, col) => {
+      c.fillStyle = col; c.beginPath();
+      pts.forEach((p, k) => { const q = P(p[0], p[1]); if (k) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); });
+      c.closePath(); c.fill();
+    };
+    c.save(); c.translate(x, gy); c.lineCap = 'round'; c.lineJoin = 'round';
+
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(0, 0, S * 0.42, S * 0.06, 0, 0, TAU); c.fill();
+
+    if (amp > 0.3) {
+      for (let k = 0; k < 3; k++) {
+        const t = (ph * 0.8 + k / 3) % 1;
+        c.fillStyle = `rgba(225,200,150,${0.4 * (1 - t) * amp})`;
+        c.beginPath(); c.arc(-S * 0.4 - t * S * 0.7, -S * 0.05 - t * S * 0.12, S * (0.04 + 0.1 * t), 0, TAU); c.fill();
+      }
+    }
+
+    const leg = (hx, off, col) => {
+      const a = (ph + off) * TAU, th = Math.sin(a) * 0.8 * amp, bend = Math.max(0, Math.cos(a)) * 1.25 * amp;
+      const kx = hx + Math.sin(th) * u, ky = hipY + Math.cos(th) * u, fi = th - bend;
+      const fx = kx + Math.sin(fi) * l, fy = Math.min(0, ky + Math.cos(fi) * l);
+      c.strokeStyle = col; c.lineWidth = lw * 1.35;
+      c.beginPath(); c.moveTo(hx, hipY); c.lineTo(kx, ky); c.stroke();
+      c.lineWidth = lw;
+      c.beginPath(); c.moveTo(kx, ky); c.lineTo(fx, fy); c.stroke();
+      c.fillStyle = '#17100a'; c.beginPath(); c.arc(fx, fy, lw * 0.62, 0, TAU); c.fill();
+    };
+
+    leg(-S * 0.22, 0.12, coatD); leg(S * 0.2, 0.62, coatD);
+
+    const tq = P(-0.5, 0.0), tw = Math.sin(ph * TAU * 2) * S * 0.04 * amp, te = P(-0.57, 0.2), ts = P(-0.33, -0.03);
+    c.strokeStyle = dark; c.lineWidth = S * 0.055;
+    c.beginPath(); c.moveTo(ts[0], ts[1]); c.quadraticCurveTo(tq[0], tq[1] + tw, te[0], te[1] + tw); c.stroke();
+
+    c.fillStyle = coat;
+    c.beginPath(); c.ellipse(0, by, S * 0.30, S * 0.14, 0, 0, TAU); c.fill();
+    c.beginPath(); c.arc(-S * 0.2, by, S * 0.155, 0, TAU); c.fill();
+    c.beginPath(); c.arc(S * 0.2, by - S * 0.01, S * 0.15, 0, TAU); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.ellipse(0, by - S * 0.07, S * 0.28, S * 0.05, 0, 0, TAU); c.fill();
+
+    poly([[0.14, -0.14], [0.33, -0.38], [0.47, -0.32], [0.36, -0.02], [0.2, 0.02]], coat);
+    poly([[0.32, -0.39], [0.62, -0.27], [0.66, -0.21], [0.59, -0.17], [0.44, -0.27]], coat);
+    poly([[0.33, -0.38], [0.34, -0.47], [0.39, -0.39]], coatD);
+    const ey = P(0.47, -0.33);
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(ey[0], ey[1], S * 0.017, 0, TAU); c.fill();
+    c.fillStyle = '#000'; c.beginPath(); c.arc(ey[0] + S * 0.004, ey[1], S * 0.009, 0, TAU); c.fill();
+    const m1 = P(0.13, -0.15), m2 = P(0.31, -0.4);
+    c.strokeStyle = dark; c.lineWidth = S * 0.05;
+    c.beginPath(); c.moveTo(m1[0], m1[1]); c.lineTo(m2[0], m2[1]); c.stroke();
+
+    const bx = -S * 0.28, bw = S * 0.52, byy = by - S * 0.11, bh = S * 0.18;
+    c.fillStyle = tag; c.beginPath();
+    if (c.roundRect) c.roundRect(bx, byy, bw, bh, S * 0.03); else c.rect(bx, byy, bw, bh);
+    c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = Math.max(1, S * 0.012); c.stroke();
+
+    if (S >= 22) {
+      let lab = h.name, fs = Math.min(S * 0.13, 14);
+      c.font = `800 ${fs}px sans-serif`;
+      const w = c.measureText(lab).width, maxW = bw * 0.94;
+      if (w > maxW) fs = fs * maxW / w;
+      if (fs < 6) { lab = String(h.i + 1); fs = Math.min(S * 0.14, 13); }
+      c.font = `800 ${fs}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.lineWidth = Math.max(1.5, fs * 0.2); c.strokeStyle = 'rgba(0,0,0,.8)';
+      c.strokeText(lab, bx + bw / 2, byy + bh / 2 + fs * 0.05);
+      c.fillStyle = '#fff'; c.fillText(lab, bx + bw / 2, byy + bh / 2 + fs * 0.05);
+    }
+
+    const j1 = P(0.0, -0.11), j2 = P(0.08, -0.27), jh = P(0.1, -0.33);
+    c.strokeStyle = tag; c.lineWidth = S * 0.09;
+    c.beginPath(); c.moveTo(j1[0], j1[1]); c.lineTo(j2[0], j2[1]); c.stroke();
+    c.fillStyle = '#f1c9a0'; c.beginPath(); c.arc(jh[0], jh[1], S * 0.045, 0, TAU); c.fill();
+    c.fillStyle = tag; c.beginPath(); c.arc(jh[0], jh[1] - S * 0.005, S * 0.047, Math.PI, 0); c.fill();
+
+    leg(-S * 0.22, 0, coat); leg(S * 0.2, 0.5, coat);
+    c.restore();
+  }
+
+  /* ---------- Escena completa ---------- */
+  const px = (wx, d) => R.w * 0.6 + (wx - R.cam) * (R.w / R.span) * (0.72 + 0.28 * d);
+
+  function draw() {
+    if (!R.horses.length) return;
+    fit();
+    const c = R.ctx, W = R.w, n = R.horses.length, k = W / R.span;
+
+    const g = c.createLinearGradient(0, 0, 0, R.sky);
+    g.addColorStop(0, '#5aa9e6'); g.addColorStop(1, '#cfe9fb');
+    c.fillStyle = g; c.fillRect(0, 0, W, R.sky);
+
+    c.fillStyle = '#4f8a5a'; c.beginPath(); c.moveTo(0, R.sky);
+    for (let x = 0; x <= W; x += 12) {
+      const o = x + R.cam * k * 0.12;
+      c.lineTo(x, R.sky * 0.62 - Math.sin(o / 55) * R.sky * 0.07 - Math.sin(o / 23) * R.sky * 0.03);
+    }
+    c.lineTo(W, R.sky); c.closePath(); c.fill();
+
+    const sy = R.sky * 0.55, sh = R.sky * 0.38, off = R.cam * k * 0.45;
+    c.fillStyle = '#39405a'; c.fillRect(0, sy, W, sh);
+    for (let x = -((off % 7) + 7); x < W; x += 7) {
+      const id = Math.floor((x + off) / 7);
+      for (let r = 0; r < 3; r++) {
+        const hs = (Math.imul(id, 73856093) ^ Math.imul(r + 1, 19349663)) >>> 0;
+        c.fillStyle = `hsl(${hs % 360},70%,${45 + ((hs >> 8) % 25)}%)`;
+        c.fillRect(x, sy + 3 + r * (sh - 6) / 3, 4, 3);
+      }
+    }
+
+    const d0 = R.d[0];
+    c.fillStyle = '#fff'; c.fillRect(0, R.sky - 7, W, 3);
+    c.font = '700 10px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom';
+    const wl = R.cam - 0.6 * W / (k * 0.72), wr = R.cam + 0.4 * W / (k * 0.72);
+    for (let wx = Math.floor(wl / 4) * 4; wx < wr; wx += 4) {
+      const x = px(wx, d0); c.fillStyle = '#fff'; c.fillRect(x - 1.5, R.sky - 13, 3, 6);
+      if (wx >= 0 && wx <= 100 && wx % 10 === 0) { c.fillStyle = '#fff'; c.fillText(wx === 100 ? 'META' : (wx * 10) + ' m', x, R.sky - 15); }
+    }
+
+    for (let i = 0; i < n; i++) {
+      const h = R.horses[i], y0 = R.ly[i], lh = R.lh[i], d = R.d[i], kk = k * (0.72 + 0.28 * d);
+      const wMin = R.cam - 0.6 * W / kk - 5, wMax = R.cam + 0.4 * W / kk + 5;
+
+      for (let wx = Math.floor(wMin / 5) * 5; wx < wMax; wx += 5) {
+        const alt = (wx / 5) & 1, xa = px(wx, d), xb = px(wx + 5, d);
+        c.fillStyle = wx < 0 ? (alt ? '#c2aa72' : '#b79f68') : wx >= 105 ? (alt ? '#5d8f45' : '#528139') : (alt ? '#a9814f' : '#9a7345');
+        c.fillRect(xa, y0, xb - xa + 1, lh + 0.5);
+      }
+      c.fillStyle = `rgba(5,20,40,${0.26 * (1 - d)})`; c.fillRect(0, y0, W, lh);
+      if (i === R.leadI) { c.fillStyle = 'rgba(255,213,74,.16)'; c.fillRect(0, y0, W, lh); }
+
+      for (let wx = 0; wx <= 100; wx += 10) {
+        const x = px(wx, d); c.fillStyle = wx === 0 ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.25)';
+        c.fillRect(x, y0, wx === 0 ? 3 : 1.5, lh);
+      }
+      const fx = px(100, d), cw = 7 * (0.72 + 0.28 * d);
+      for (let r = 0; r < 3; r++) for (let q = 0; q < 2; q++) {
+        c.fillStyle = (r + q) & 1 ? '#000' : '#fff'; c.fillRect(fx + q * cw, y0 + r * lh / 3, cw, lh / 3 + 0.5);
+      }
+      c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(0, y0 + lh - 1, W, 1.5);
+
+      const S = Math.min(130, lh * 1.9), x = px(h.xw, d), gy = y0 + lh * 0.88;
+      drawHorse(c, x, gy, S, h);
+    }
+
+    const gy0 = R.h - R.grass, off2 = R.cam * k * 1.35;
+    for (let x = -((off2 % 80) + 80); x < W; x += 40) {
+      c.fillStyle = ((Math.round((x + off2) / 40)) & 1) ? '#2f6b2f' : '#37773a'; c.fillRect(x, gy0, 41, R.grass);
+    }
+    drawMini();
+  }
+
+  function drawMini() {
+    const m = R.mc, W = R.w, a = 10, b = W - 10, mx = wx => a + (b - a) * Math.min(1.04, Math.max(0, wx / 100));
+    m.clearRect(0, 0, W, 30);
+    m.fillStyle = '#10201a'; m.fillRect(0, 0, W, 30);
+    m.fillStyle = '#7d5d36'; m.fillRect(a, 12, b - a, 7);
+    const wl = R.cam - 0.6 * R.span, wr = R.cam + 0.4 * R.span;
+    m.fillStyle = 'rgba(255,255,255,.28)'; m.fillRect(mx(wl), 9, Math.max(4, mx(wr) - mx(wl)), 13);
+    m.fillStyle = '#fff'; m.fillRect(mx(0) - 1, 8, 2, 15); m.fillRect(mx(100) - 1, 8, 3, 15);
+    R.horses.forEach(h => {
+      m.fillStyle = `hsl(${h.hue},85%,55%)`;
+      m.beginPath(); m.arc(mx(Math.min(100, h.pos)), 12 + (h.i % 3) * 3.5, 2.4, 0, TAU); m.fill();
+    });
   }
 
   function renderResults() {
@@ -3046,60 +3290,78 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
     if (R.running) return;
     buildTrack();
     setLocked(true);
-    $('raceTrack').classList.add('running');
 
     const D = parseInt($('raceDur').value) || 20;
     const n = R.horses.length;
-    const W = Math.max(50, R.horses[0].el.parentElement.clientWidth - R.hs - 8);
     R.horses.forEach(h => {
-      h.pos = 0; h.done = false;
       h.base = 0.9 + Math.random() * 0.2;
-      h.amp = 0.25 + Math.random() * 0.35;
+      h.amp0 = 0.25 + Math.random() * 0.35;
       h.f = 0.6 + Math.random() * 1.4;
       h.ph = Math.random() * 6.283;
-      h.el.style.setProperty('--g', (0.55 / h.base).toFixed(2) + 's');
-      h.el.style.setProperty('--d', (-Math.random() * 0.5).toFixed(2) + 's');
     });
 
-    let last = performance.now(), T = 0, leadId = -1;
+    let last = performance.now(), T = 0, endT = null, leadId = -1;
 
     function frame(now) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now; T += dt;
 
-      let lead = null;
+      let maxPos = 0, minPos = 100, leadH = null;
       R.horses.forEach(h => {
         if (!h.done) {
-          const sp = Math.max(0.15, h.base * (1 + h.amp * Math.sin(h.ph + T * h.f * 2)) + (Math.random() - 0.5) * 0.5);
+          const sp = Math.max(0.15, h.base * (1 + h.amp0 * Math.sin(h.ph + T * h.f * 2)) + (Math.random() - 0.5) * 0.5);
           const prev = h.pos;
           h.pos += (100 / D) * sp * dt;
+          h.sp = sp;
+          h.gp += dt * (1.5 + 1.0 * sp);
+          h.amp = 1;
+          h.xw = h.pos;
           if (h.pos >= 100) {
             h.t = T - dt + dt * (100 - prev) / (h.pos - prev);
-            h.pos = 100; h.done = true;
+            h.pos = 100; h.done = true; h.xw = 100;
             R.finished.push(h);
-            h.el.classList.add('done');
-            if (R.finished.length === 1) h.el.classList.add('winner');
             renderResults();
           }
-          h.el.style.transform = `translateX(${W * h.pos / 100}px)`;
+        } else {
+          h.fin += dt;
+          h.xw = 100 + 3 * (1 - Math.exp(-h.fin * 2));
+          h.amp = Math.max(0, 1 - h.fin * 0.6);
+          h.gp += dt * 1.6 * h.amp;
         }
-        if (!lead || h.pos > lead.pos) lead = h;
+        if (h.pos > maxPos || !leadH) { maxPos = Math.max(maxPos, h.pos); if (!leadH || h.pos > leadH.pos) leadH = h; }
+        minPos = Math.min(minPos, h.pos);
       });
 
-      if (R.finished.length) lead = R.finished[0];
+      /* cámara: sigue al líder, se aleja si el pelotón se estira y frena en la meta */
+      const tSpan = Math.min(100, Math.max(40, (maxPos - minPos) / 0.5));
+      R.span += (tSpan - R.span) * (1 - Math.exp(-dt * 3));
+      let tcam = Math.max(R.span * 0.3, maxPos);
+      tcam = Math.min(tcam, 100 - R.span * 0.2);
+      R.cam += (tcam - R.cam) * (1 - Math.exp(-dt * 5));
+
+      const lead = R.finished.length ? R.finished[0] : leadH;
+      R.leadI = lead.i;
       if (n > 1 && lead.i !== leadId && R.finished.length < n) {
         leadId = lead.i;
-        R.horses.forEach(x => x.lane.classList.remove('lead'));
-        lead.lane.classList.add('lead');
         $('raceStatus').innerHTML = `🏇 Va primero: <strong>${escapeHTML(lead.name)}</strong>`;
       }
 
-      if (R.finished.length < n) {
+      const sc = $('raceScroll');
+      if (sc.scrollHeight > sc.clientHeight + 4) {
+        const target = R.ly[lead.i] - sc.clientHeight / 2;
+        sc.scrollTop += (target - sc.scrollTop) * (1 - Math.exp(-dt * 3));
+      }
+
+      draw();
+
+      if (R.finished.length >= n && endT === null) {
+        endT = T;
+        $('raceStatus').innerHTML = `🏁 ¡Terminó! Ganador: <strong>${escapeHTML(R.finished[0].name)}</strong>`;
+      }
+      if (endT === null || T - endT < 1.8) {
         R.raf = requestAnimationFrame(frame);
       } else {
         setLocked(false);
-        $('raceTrack').classList.remove('running');
-        $('raceStatus').innerHTML = `🏁 ¡Terminó! Ganador: <strong>${escapeHTML(R.finished[0].name)}</strong>`;
         showPodium();
       }
     }
@@ -3123,6 +3385,8 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
     catch (e) { flashButton(btn, '⚠️ No se pudo copiar'); }
   });
 
+  window.addEventListener('resize', () => { if (getActiveMode() === 'race') draw(); });
+
   /* Atajos en modo carrera (Espacio = largar / cerrar cartel). Bloquea los atajos de las otras ruletas. */
   window.addEventListener('keydown', e => {
     if (getActiveMode() !== 'race') return;
@@ -3138,5 +3402,6 @@ html[data-theme="arca"],[data-theme="arca"] body{background-color:#050a14;backgr
 })();
 
 </script>
+
 </body>
 </html>
