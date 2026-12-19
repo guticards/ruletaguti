@@ -370,7 +370,7 @@ footer.footer-credits { background: rgba(255,255,255,.95); border-top: 2px solid
   --hb: #f5c542; --acc: #f5c542; --g: 31,143,255; --hdr: linear-gradient(180deg, rgba(4,12,28,.97), rgba(3,8,20,.95));
   --pnl: rgba(7,18,40,.88); --vbg: #07142b; --fld: #0a1830; --fl: #1e4a85; --lab: #8ccfff; --sf: #bfe6ff;
   --wc: #f5c542; --ring: #f5c542; --bad: #ff8a97; --dot: #f5c542; --lk: #5cc8ff; --emo: "👑 "; --lpos: 50% 50%; --bgc: #02050d;
-  --wbg: none;
+  --wbg: url("dibuc.jpeg") center / cover no-repeat;
 }
 
 /* ---------- Modo Arca de Monzón (azul marino, dorado y gris tormenta) ---------- */
@@ -487,7 +487,7 @@ footer.footer-credits { background: rgba(255,255,255,.95); border-top: 2px solid
         <button class="tab active" data-mode="first">🥇 Primer número</button>
         <button class="tab" data-mode="last">🏆 Último número en pie</button>
         <button class="tab" data-mode="break">🔥 Modo Break</button>
-        <button class="tab" data-mode="race">🐎 Carrera de caballos (beta)</button>
+        <button class="tab" data-mode="race">🐎 Carrera de caballos</button>
     </div>
 
     <div class="live-clock-card">
@@ -567,9 +567,9 @@ footer.footer-credits { background: rgba(255,255,255,.95); border-top: 2px solid
                         <select id="firstSpinDuration" onchange="updateSpinDuration(this.value)">
                             <option value="1">1 segundo</option>
                             <option value="2">2 segundos</option>
-                            <option value="3" selected>3 segundos</option>
+                            <option value="3">3 segundos</option>
                             <option value="4">4 segundos</option>
-                            <option value="5">5 segundos</option>
+                            <option value="5" selected>5 segundos</option>
                         </select>
                     </div>
                     <div>
@@ -691,9 +691,9 @@ footer.footer-credits { background: rgba(255,255,255,.95); border-top: 2px solid
                         <select id="lastSpinDuration" onchange="updateSpinDuration(this.value)">
                             <option value="1">1 segundo</option>
                             <option value="2">2 segundos</option>
-                            <option value="3" selected>3 segundos</option>
+                            <option value="3">3 segundos</option>
                             <option value="4">4 segundos</option>
-                            <option value="5">5 segundos</option>
+                            <option value="5" selected>5 segundos</option>
                         </select>
                     </div>
                     <div>
@@ -782,9 +782,9 @@ footer.footer-credits { background: rgba(255,255,255,.95); border-top: 2px solid
                                 <select id="breakPrizesSpinDuration" onchange="updateSpinDuration(this.value)">
                                     <option value="1">1 segundo</option>
                                     <option value="2">2 segundos</option>
-                                    <option value="3" selected>3 segundos</option>
+                                    <option value="3">3 segundos</option>
                                     <option value="4">4 segundos</option>
-                                    <option value="5">5 segundos</option>
+                                    <option value="5" selected>5 segundos</option>
                                 </select>
                             </div>
                             <div>
@@ -848,9 +848,9 @@ footer.footer-credits { background: rgba(255,255,255,.95); border-top: 2px solid
                                 <select id="breakPeopleSpinDuration" onchange="updateSpinDuration(this.value)">
                                     <option value="1">1 segundo</option>
                                     <option value="2">2 segundos</option>
-                                    <option value="3" selected>3 segundos</option>
+                                    <option value="3">3 segundos</option>
                                     <option value="4">4 segundos</option>
-                                    <option value="5">5 segundos</option>
+                                    <option value="5" selected>5 segundos</option>
                                 </select>
                             </div>
                             <div>
@@ -905,7 +905,7 @@ footer.footer-credits { background: rgba(255,255,255,.95); border-top: 2px solid
     <section id="race" class="mode">
         <div class="race-layout">
             <div class="card">
-                <h2>⚙️ Carrera de caballos <span class="badge">BETA</span></h2>
+                <h2>⚙️ Carrera de caballos</h2>
                 <div class="controls">
                     <div><label>Cantidad de caballos (1-100)</label><input type="number" id="raceCount" min="1" max="100" value="8"></div>
                     <div><label>Duración aprox. de la carrera</label><select id="raceDur"></select></div>
@@ -965,7 +965,7 @@ const state = {
     forcedNextEliminated: null,
     secretBuffer: "",
     secretTimer: null,
-    spinDuration: 3,
+    spinDuration: 5,
     first: {
         active: [],
         results: [],
@@ -1470,7 +1470,7 @@ function planSpin(s, index, count) {
     const currentModulo = s.rotation % 360;
     const needed = (360 - target - currentModulo + 360) % 360;
 
-    const minSpins = Math.max(2, Math.floor(state.spinDuration * 2.5));
+    const minSpins = Math.max(2, Math.floor(state.spinDuration * 2));
     const added = 360 * (Math.floor(Math.random() * 3) + minSpins) + needed;
 
     const start = s.rotation;
@@ -1478,9 +1478,12 @@ function planSpin(s, index, count) {
     return { start, added };
 }
 
+/* Curva de frenado suave: mantiene velocidad alta mucho más tiempo y se desliza al final */
+const SPIN_EASING = "cubic-bezier(.25,.3,.12,1)";
+
 function applySpinTransform(canvas, rotation, ms) {
-    canvas.style.transition = `transform ${ms / 1000}s cubic-bezier(.08,.82,.13,1)`;
-    canvas.style.webkitTransition = `-webkit-transform ${ms / 1000}s cubic-bezier(.08,.82,.13,1)`;
+    canvas.style.transition = `transform ${ms / 1000}s ${SPIN_EASING}`;
+    canvas.style.webkitTransition = `-webkit-transform ${ms / 1000}s ${SPIN_EASING}`;
     canvas.style.transform = `rotate(${rotation}deg)`;
     canvas.style.webkitTransform = `rotate(${rotation}deg)`;
 }
@@ -2167,7 +2170,7 @@ applyTheme("guti");
 
 <script>
 /* ============================================================
-   CARRERA DE CABALLOS (beta) — versión realista y volátil
+   CARRERA DE CABALLOS — realista, volátil y con caballos detallados
    ============================================================ */
 (function () {
   const $ = id => document.getElementById(id);
@@ -2254,11 +2257,17 @@ applyTheme("guti");
     if (!list.length) list = ['Caballo 1'];
     const n = list.length;
     R.finished = [];
-    R.horses = list.map((name, i) => ({
-      name, i, hue: Math.round((i * 137.5) % 360), co: COATS[(i * 5 + (i >> 2)) % COATS.length],
-      pos: 0, xw: 0, gp: Math.random(), amp: 0, sp: 0, done: false, fin: 0, o: 0, ev: null,
-      rt: 0, style: 0, ab: 1, tire: 1, vol: 1, kick: 0, rk: 0, t: 0
-    }));
+    R.horses = list.map((name, i) => {
+      const ci = (i * 5 + (i >> 2)) % COATS.length;
+      return {
+        name, i, hue: Math.round((i * 137.5) % 360), ci, co: COATS[ci],
+        sk: Math.random() < 0.6 ? Math.floor(Math.random() * 16) : 0, /* medias blancas */
+        mk: Math.floor(Math.random() * 4),                             /* marca en la cara */
+        dap: Math.random() < 0.22,                                     /* manchas */
+        pos: 0, xw: 0, gp: Math.random(), amp: 0, sp: 0, done: false, fin: 0, o: 0, ev: null,
+        rt: 0, style: 0, ab: 1, tire: 1, vol: 1, kick: 0, rk: 0, t: 0
+      };
+    });
     R.span = 40; R.cam = R.span * 0.3; R.leadI = -1; R.conf = []; R.parts = []; R.t = 0; R.gate = true; R.shake = 0; R.slow = 1;
     layout();
     $('raceResults').innerHTML = emptyMsg('Todavía no hay resultados.');
@@ -2267,20 +2276,21 @@ applyTheme("guti");
     draw();
   }
 
-  /* ---------- Caballo: galope articulado, jockey con colores, crin y cola al viento ---------- */
+  /* ---------- Caballo: galope articulado, jockey con colores, equipo completo ---------- */
   function drawHorse(c, x, gy, S, h) {
     const ph = h.gp, amp = h.amp, co = h.co, lod = S < 16 ? 0 : S < 34 ? 1 : 2;
-    const bob = -Math.abs(Math.sin(ph * TAU)) * S * 0.03 * amp;
+    const bob = -Math.abs(Math.sin(ph * TAU)) * S * 0.05 * amp;
     const u = S * 0.24, l = S * 0.26, hipY = -(u + l) * 0.92 + bob, by = hipY - S * 0.04;
     const lw = Math.max(1.3, S * 0.05);
-    const silk = `hsl(${h.hue},85%,50%)`, silkD = `hsl(${h.hue},80%,32%)`;
+    const silk = `hsl(${h.hue},85%,50%)`, silkD = `hsl(${h.hue},80%,32%)`, silkL = `hsl(${h.hue},90%,70%)`;
+    const sk = h.sk || 0;
     const X = v => S * v, Y = v => by + S * v;
     const poly = (pts, col) => {
       c.fillStyle = col; c.beginPath();
       pts.forEach((p, k) => { if (k) c.lineTo(X(p[0]), Y(p[1])); else c.moveTo(X(p[0]), Y(p[1])); });
       c.closePath(); c.fill();
     };
-    const leg = (hx, hy, off, col, fore) => {
+    const leg = (hx, hy, off, col, fore, sock) => {
       const a = (ph + off) * TAU;
       const th = Math.sin(a) * (fore ? 0.85 : 0.7) * amp + (fore ? 0.12 : -0.05) * amp;
       const bend = Math.max(0, Math.cos(a)) * 1.35 * amp;
@@ -2290,31 +2300,47 @@ applyTheme("guti");
       c.beginPath(); c.moveTo(hx, hy); c.lineTo(kx, ky); c.stroke();
       c.lineWidth = lw * 0.95;
       c.beginPath(); c.moveTo(kx, ky); c.lineTo(fx, fy); c.stroke();
-      c.fillStyle = '#14100c'; c.beginPath(); c.arc(fx, fy, lw * 0.62, 0, TAU); c.fill();
+      if (sock && lod > 0) {
+        c.strokeStyle = col === co[1] ? '#cdc8ba' : '#f5f2ea'; c.lineWidth = lw * 0.97;
+        c.beginPath(); c.moveTo(kx + (fx - kx) * 0.5, ky + (fy - ky) * 0.5); c.lineTo(fx, fy); c.stroke();
+      }
+      if (lod === 2) { /* rodilla */
+        c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.arc(kx, ky, lw * 0.6, 0, TAU); c.fill();
+      }
+      c.fillStyle = sock ? '#b9ae98' : '#14100c'; c.beginPath(); c.arc(fx, fy, lw * 0.62, 0, TAU); c.fill();
     };
 
     c.save(); c.translate(x, gy); c.lineCap = 'round'; c.lineJoin = 'round';
 
     c.fillStyle = 'rgba(0,0,0,.32)'; c.beginPath(); c.ellipse(S * 0.02, 0, S * 0.42, S * 0.05, 0, 0, TAU); c.fill();
+    c.translate(0, hipY); c.rotate(Math.sin(ph * TAU + 1.2) * 0.045 * amp); c.translate(0, -hipY);
 
     /* patas lejanas */
-    leg(X(-0.22), hipY, 0.12, co[1], 0); leg(X(0.2), hipY + S * 0.02, 0.62, co[1], 1);
+    leg(X(-0.22), hipY, 0.12, co[1], 0, sk & 1); leg(X(0.2), hipY + S * 0.02, 0.62, co[1], 1, sk & 2);
 
     if (lod === 0) {
       c.fillStyle = co[0]; c.beginPath(); c.ellipse(0, by, S * 0.34, S * 0.15, 0, 0, TAU); c.fill();
       c.beginPath(); c.ellipse(S * 0.55, by - S * 0.3, S * 0.18, S * 0.07, -0.55, 0, TAU); c.fill();
       c.fillStyle = silk; c.fillRect(-S * 0.1, by - S * 0.3, S * 0.3, S * 0.2);
       c.fillStyle = silkD; c.beginPath(); c.arc(S * 0.22, by - S * 0.34, S * 0.06, 0, TAU); c.fill();
-      leg(X(-0.22), hipY, 0, co[0], 0); leg(X(0.2), hipY + S * 0.02, 0.5, co[0], 1);
+      leg(X(-0.22), hipY, 0, co[0], 0, sk & 4); leg(X(0.2), hipY + S * 0.02, 0.5, co[0], 1, sk & 8);
       c.restore(); return;
     }
 
     /* cola */
     const tw = Math.sin(ph * TAU * 2) * S * 0.04 * amp;
-    c.strokeStyle = co[2]; c.lineWidth = S * 0.055;
-    c.beginPath(); c.moveTo(X(-0.32), Y(-0.08)); c.quadraticCurveTo(X(-0.52), Y(-0.1) + tw, X(-0.68), Y(0.12) + tw * 1.6); c.stroke();
-    c.lineWidth = S * 0.025;
-    c.beginPath(); c.moveTo(X(-0.32), Y(-0.06)); c.quadraticCurveTo(X(-0.5), Y(0) + tw, X(-0.63), Y(0.2) + tw * 1.8); c.stroke();
+    c.strokeStyle = co[2];
+    if (lod === 2) {
+      for (let q = 0; q < 5; q++) {
+        c.lineWidth = S * (0.05 - q * 0.007);
+        c.beginPath(); c.moveTo(X(-0.32), Y(-0.09 + q * 0.014));
+        c.quadraticCurveTo(X(-0.5 - q * 0.015), Y(-0.1 + q * 0.03) + tw * (0.8 + q * 0.1), X(-0.67 - q * 0.012), Y(0.09 + q * 0.05) + tw * (1.3 + q * 0.25));
+        c.stroke();
+      }
+    } else {
+      c.lineWidth = S * 0.055;
+      c.beginPath(); c.moveTo(X(-0.32), Y(-0.08)); c.quadraticCurveTo(X(-0.52), Y(-0.1) + tw, X(-0.68), Y(0.12) + tw * 1.6); c.stroke();
+    }
 
     /* torso */
     if (lod === 2) {
@@ -2331,35 +2357,102 @@ applyTheme("guti");
     c.bezierCurveTo(X(-0.18), Y(0.12), X(-0.3), Y(0.1), X(-0.33), Y(-0.02));
     c.closePath(); c.fill();
 
+    if (lod === 2) {
+      /* sombra de panza */
+      c.fillStyle = 'rgba(0,0,0,.14)'; c.beginPath(); c.ellipse(X(0.0), Y(0.09), S * 0.27, S * 0.028, 0, 0, TAU); c.fill();
+      /* músculos: anca y hombro */
+      c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = Math.max(1, S * 0.012);
+      c.beginPath(); c.arc(X(-0.2), Y(-0.02), S * 0.13, -0.9, 1.2); c.stroke();
+      c.beginPath(); c.arc(X(0.22), Y(-0.01), S * 0.11, Math.PI - 1.0, Math.PI + 1.0); c.stroke();
+      /* brillo en el lomo */
+      c.strokeStyle = 'rgba(255,255,255,.17)'; c.lineWidth = S * 0.025;
+      c.beginPath(); c.moveTo(X(-0.28), Y(-0.13)); c.quadraticCurveTo(X(0), Y(-0.17), X(0.2), Y(-0.14)); c.stroke();
+      /* manchas / tordillo */
+      const dp = h.ci === 3 ? 'rgba(80,86,95,.32)' : h.dap ? 'rgba(0,0,0,.13)' : null;
+      if (dp) {
+        c.fillStyle = dp;
+        for (let q = 0; q < 11; q++) {
+          const s = hs(h.i * 7 + q, q + 3);
+          c.beginPath();
+          c.arc(X(-0.27 + (s % 100) / 100 * 0.52), Y(-0.1 + ((s >> 8) % 100) / 100 * 0.17), S * (0.016 + ((s >> 16) % 10) / 10 * 0.012), 0, TAU);
+          c.fill();
+        }
+      }
+    }
+
     /* cuello y cabeza */
     poly([[0.2, -0.15], [0.4, -0.38], [0.52, -0.35], [0.38, -0.02], [0.26, 0.0]], co[0]);
     poly([[0.4, -0.4], [0.52, -0.42], [0.74, -0.28], [0.74, -0.22], [0.66, -0.2], [0.52, -0.29], [0.43, -0.32]], co[0]);
     if (lod === 2) {
       c.fillStyle = 'rgba(255,255,255,.07)'; c.beginPath(); c.ellipse(X(-0.02), Y(-0.1), S * 0.26, S * 0.04, 0, 0, TAU); c.fill();
-      poly([[0.45, -0.41], [0.47, -0.5], [0.52, -0.42]], co[1]);
-      if (h.i % 3 === 0) { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = S * 0.02; c.beginPath(); c.moveTo(X(0.53), Y(-0.4)); c.lineTo(X(0.72), Y(-0.26)); c.stroke(); }
-      c.strokeStyle = '#2a1a10'; c.lineWidth = Math.max(1, S * 0.012);
+      /* orejas con movimiento */
+      const ef = Math.sin(ph * TAU * 2) * 0.012 * amp;
+      poly([[0.47, -0.41], [0.5 + ef, -0.5], [0.54, -0.42]], co[1]);
+      poly([[0.45, -0.41], [0.47 + ef, -0.51], [0.52, -0.42]], co[0]);
+      poly([[0.46, -0.42], [0.475 + ef, -0.47], [0.5, -0.42]], 'rgba(0,0,0,.28)');
+      /* marcas en la cara */
+      c.strokeStyle = 'rgba(255,255,255,.88)'; c.fillStyle = 'rgba(255,255,255,.9)';
+      if (h.mk === 1) { c.beginPath(); c.arc(X(0.51), Y(-0.385), S * 0.02, 0, TAU); c.fill(); }
+      else if (h.mk === 2) { c.lineWidth = S * 0.02; c.beginPath(); c.moveTo(X(0.53), Y(-0.4)); c.lineTo(X(0.72), Y(-0.26)); c.stroke(); }
+      else if (h.mk === 3) { c.lineWidth = S * 0.042; c.beginPath(); c.moveTo(X(0.52), Y(-0.4)); c.lineTo(X(0.71), Y(-0.265)); c.stroke(); }
+      /* cabezada y carrilleras */
+      c.strokeStyle = '#2a1a10'; c.lineWidth = Math.max(1, S * 0.014);
       c.beginPath(); c.moveTo(X(0.46), Y(-0.37)); c.lineTo(X(0.66), Y(-0.23)); c.stroke();
-      c.fillStyle = '#fff'; c.beginPath(); c.arc(X(0.55), Y(-0.35), S * 0.016, 0, TAU); c.fill();
-      c.fillStyle = '#000'; c.beginPath(); c.arc(X(0.556), Y(-0.35), S * 0.009, 0, TAU); c.fill();
+      c.beginPath(); c.moveTo(X(0.455), Y(-0.4)); c.lineTo(X(0.5), Y(-0.34)); c.stroke();
+      /* focal / ahogadero */
+      c.lineWidth = S * 0.017;
+      c.beginPath(); c.moveTo(X(0.625), Y(-0.292)); c.lineTo(X(0.675), Y(-0.205)); c.stroke();
+      c.fillStyle = '#f2cf7a'; c.beginPath(); c.arc(X(0.648), Y(-0.248), S * 0.011, 0, TAU); c.fill();
+      c.beginPath(); c.arc(X(0.665), Y(-0.222), S * 0.01, 0, TAU); c.fill();
+      /* anteojeras con los colores del jockey */
+      c.fillStyle = silkL; c.beginPath(); c.ellipse(X(0.505), Y(-0.355), S * 0.03, S * 0.021, 0.7, 0, TAU); c.fill();
+      c.strokeStyle = silkD; c.lineWidth = Math.max(1, S * 0.008); c.stroke();
+      /* ojo y nariz */
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(X(0.55), Y(-0.345), S * 0.016, 0, TAU); c.fill();
+      c.fillStyle = '#000'; c.beginPath(); c.arc(X(0.556), Y(-0.345), S * 0.009, 0, TAU); c.fill();
       c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.arc(X(0.72), Y(-0.25), S * 0.011, 0, TAU); c.fill();
+      /* espuma de esfuerzo */
+      if (h.sp > 1.05) {
+        c.fillStyle = 'rgba(255,255,255,.85)';
+        const fo = Math.sin(ph * TAU * 2) * S * 0.01;
+        c.beginPath(); c.arc(X(0.7), Y(-0.19) + fo, S * 0.012, 0, TAU); c.fill();
+        c.beginPath(); c.arc(X(0.675), Y(-0.175) - fo, S * 0.009, 0, TAU); c.fill();
+      }
     }
 
     /* crin al viento */
-    const strands = lod === 2 ? 7 : 3;
-    c.strokeStyle = co[2]; c.lineWidth = S * (lod === 2 ? 0.032 : 0.05);
+    const strands = lod === 2 ? 9 : 3;
+    c.strokeStyle = co[2]; c.lineWidth = S * (lod === 2 ? 0.03 : 0.05);
     for (let q = 0; q < strands; q++) {
-      const t = q / (strands - 1), sx = 0.4 - 0.19 * t, sy = -0.39 + 0.23 * t;
+      const t = q / (strands - 1), sx = 0.42 - 0.2 * t, sy = -0.4 + 0.24 * t;
       const w = Math.sin(ph * TAU * 2 + q * 0.9) * 0.03 * amp;
-      c.beginPath(); c.moveTo(X(sx), Y(sy)); c.lineTo(X(sx - 0.1 - w), Y(sy - 0.01 + w * 1.2)); c.stroke();
+      c.beginPath(); c.moveTo(X(sx), Y(sy)); c.lineTo(X(sx - 0.1 - w - (q % 2) * 0.03), Y(sy - 0.01 + w * 1.2)); c.stroke();
     }
 
-    /* manta con nombre / número */
+    /* cincha y montura con manta */
     const bx = -S * 0.1, bw = S * 0.3, byy = by - S * 0.15, bh = S * 0.17;
+    if (lod === 2) {
+      c.strokeStyle = '#2b1a10'; c.lineWidth = S * 0.026;
+      c.beginPath(); c.moveTo(X(0.06), by + S * 0.0); c.lineTo(X(0.06), Y(0.118)); c.stroke();
+    }
     c.fillStyle = silk; c.beginPath();
     if (c.roundRect) c.roundRect(bx, byy, bw, bh, S * 0.03); else c.rect(bx, byy, bw, bh);
     c.fill();
-    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = Math.max(1, S * 0.012); c.stroke();
+    if (lod === 2) {
+      c.fillStyle = silkD; c.fillRect(bx + S * 0.01, byy + S * 0.005, bw - S * 0.02, bh * 0.2);
+      c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = Math.max(1, S * 0.01);
+      c.beginPath(); c.moveTo(bx + S * 0.015, byy + bh * 0.84); c.lineTo(bx + bw - S * 0.015, byy + bh * 0.84); c.stroke();
+      /* montura */
+      c.fillStyle = '#2b1a10'; c.beginPath();
+      if (c.roundRect) c.roundRect(bx + bw * 0.16, byy - S * 0.028, bw * 0.66, S * 0.05, S * 0.02); else c.rect(bx + bw * 0.16, byy - S * 0.028, bw * 0.66, S * 0.05);
+      c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = Math.max(1, S * 0.008);
+      c.beginPath(); c.moveTo(bx + bw * 0.22, byy - S * 0.018); c.lineTo(bx + bw * 0.76, byy - S * 0.018); c.stroke();
+    }
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = Math.max(1, S * 0.012);
+    c.beginPath();
+    if (c.roundRect) c.roundRect(bx, byy, bw, bh, S * 0.03); else c.rect(bx, byy, bw, bh);
+    c.stroke();
     if (S >= 22) {
       let lab = h.name, fs = Math.min(S * 0.13, 14);
       c.font = `800 ${fs}px sans-serif`;
@@ -2368,8 +2461,8 @@ applyTheme("guti");
       if (fs < 6) { lab = String(h.i + 1); fs = Math.min(S * 0.14, 13); }
       c.font = `800 ${fs}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.lineWidth = Math.max(1.5, fs * 0.2); c.strokeStyle = 'rgba(0,0,0,.8)';
-      c.strokeText(lab, bx + bw / 2, byy + bh / 2 + fs * 0.05);
-      c.fillStyle = '#fff'; c.fillText(lab, bx + bw / 2, byy + bh / 2 + fs * 0.05);
+      c.strokeText(lab, bx + bw / 2, byy + bh / 2 + fs * 0.1);
+      c.fillStyle = '#fff'; c.fillText(lab, bx + bw / 2, byy + bh / 2 + fs * 0.1);
     }
 
     /* jockey agazapado */
@@ -2378,19 +2471,43 @@ applyTheme("guti");
     c.beginPath(); c.moveTo(X(0.02), jb); c.lineTo(X(0.11), by - S * 0.05); c.stroke();
     c.strokeStyle = '#1a1210'; c.lineWidth = S * 0.04;
     c.beginPath(); c.moveTo(X(0.11), by - S * 0.05); c.lineTo(X(0.06), by + S * 0.02); c.stroke();
+    if (lod === 2) { /* bota con brillo */
+      c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = S * 0.01;
+      c.beginPath(); c.moveTo(X(0.105), by - S * 0.045); c.lineTo(X(0.065), by + S * 0.012); c.stroke();
+    }
     c.strokeStyle = silk; c.lineWidth = S * 0.1;
     c.beginPath(); c.moveTo(X(0.0), jb); c.lineTo(X(0.17), by - S * 0.3); c.stroke();
+    if (lod === 2) { /* aros de la camiseta */
+      c.save(); c.lineCap = 'butt'; c.setLineDash([S * 0.022, S * 0.048]);
+      c.strokeStyle = 'rgba(255,255,255,.88)'; c.lineWidth = S * 0.1;
+      c.beginPath(); c.moveTo(X(0.0), jb); c.lineTo(X(0.17), by - S * 0.3); c.stroke();
+      c.restore();
+    }
     c.fillStyle = '#f1c9a0'; c.beginPath(); c.arc(X(0.26), by - S * 0.34, S * 0.026, 0, TAU); c.fill();
     c.fillStyle = silkD; c.beginPath(); c.arc(X(0.22), by - S * 0.35, S * 0.05, 0, TAU); c.fill();
     if (lod === 2) {
+      /* casco: visera, franja y antiparras */
+      c.strokeStyle = silkD; c.lineWidth = S * 0.018;
+      c.beginPath(); c.moveTo(X(0.255), by - S * 0.372); c.lineTo(X(0.315), by - S * 0.352); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = Math.max(1, S * 0.012);
+      c.beginPath(); c.arc(X(0.22), by - S * 0.35, S * 0.05, Math.PI * 1.1, Math.PI * 1.85); c.stroke();
+      c.fillStyle = 'rgba(175,225,255,.92)'; c.strokeStyle = '#1a1a1a'; c.lineWidth = Math.max(1, S * 0.007);
+      c.beginPath(); c.ellipse(X(0.278), by - S * 0.343, S * 0.02, S * 0.014, 0, 0, TAU); c.fill(); c.stroke();
+      /* brazo, riendas y látigo */
       c.strokeStyle = silk; c.lineWidth = S * 0.035;
       c.beginPath(); c.moveTo(X(0.17), by - S * 0.3); c.lineTo(X(0.31), by - S * 0.24); c.stroke();
+      c.fillStyle = '#f5f5f5'; c.beginPath(); c.arc(X(0.315), by - S * 0.238, S * 0.018, 0, TAU); c.fill();
       c.strokeStyle = 'rgba(20,12,8,.8)'; c.lineWidth = Math.max(1, S * 0.01);
       c.beginPath(); c.moveTo(X(0.31), by - S * 0.24); c.lineTo(X(0.64), by - S * 0.26); c.stroke();
+      if (h.sp > 1.0) {
+        const wh = Math.sin(ph * TAU * 2) * S * 0.04;
+        c.strokeStyle = '#d8c9a8'; c.lineWidth = Math.max(1, S * 0.012);
+        c.beginPath(); c.moveTo(X(0.315), by - S * 0.24); c.lineTo(X(0.14) - wh * 0.4, by - S * 0.5 + wh); c.stroke();
+      }
     }
 
     /* patas cercanas */
-    leg(X(-0.22), hipY, 0, co[0], 0); leg(X(0.2), hipY + S * 0.02, 0.5, co[0], 1);
+    leg(X(-0.22), hipY, 0, co[0], 0, sk & 4); leg(X(0.2), hipY + S * 0.02, 0.5, co[0], 1, sk & 8);
     c.restore();
   }
 
@@ -2505,7 +2622,7 @@ applyTheme("guti");
       }
 
       if (x > -S * 1.3 && x < W + S * 0.8) {
-        if (h.sp > 1.12 && !h.done) {
+        if (h.sp > 0.95 && !h.done) {
           c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.3;
           for (let q = 0; q < 4; q++) { const ly = gy - S * (0.12 + q * 0.12), lx = x - S * 0.55; c.beginPath(); c.moveTo(lx, ly); c.lineTo(lx - S * (0.35 + 0.18 * q), ly); c.stroke(); }
         }
@@ -2613,15 +2730,19 @@ applyTheme("guti");
     const n = R.horses.length;
     const styles = [0, 0, 1, 1, 1, 2, 2];
     R.horses.forEach(h => {
-      h.ab = 1 + gauss() * 0.015;
+      h.ab = 1 + gauss() * 0.004;                         /* habilidad casi pareja: nadie domina */
       h.style = styles[Math.floor(Math.random() * styles.length)];
       h.tire = 0.5 + Math.random();
-      h.vol = 0.6 + Math.random() * 0.9;
-      h.kick = Math.random() * 0.12;
+      h.vol = 0.85 + Math.random() * 0.9;                 /* volatilidad propia */
+      h.kick = (Math.random() - 0.45) * 0.5;              /* remate final (puede ser negativo) */
       h.rt = 0.05 + Math.random() * 0.35;
       h.o = 0; h.ev = null; h.sp = 0;
+      /* ciclos de forma: cada caballo sube y baja de ritmo en momentos distintos */
+      h.w1 = TAU / Math.max(2.2, (0.07 + Math.random() * 0.1) * D); h.p1 = Math.random() * TAU;
+      h.w2 = TAU / Math.max(3.5, (0.16 + Math.random() * 0.2) * D); h.p2 = Math.random() * TAU;
     });
-    R.minSpan = Math.min(40, Math.max(8, 300 / D));
+    R.minSpan = Math.min(40, Math.max(6, 240 / D));
+    const ek = clamp(Math.sqrt(D / 60), 0.6, 2.2);
 
     let slow = 1, holdR = 0, holdSet = false, slowSaid = false;
     let last = performance.now(), T = 0, endT = null, leadId = -1, lastLive = 0, sayT = 0, evGap = 0, lastTxt = '', pre = 0;
@@ -2631,13 +2752,13 @@ applyTheme("guti");
     function frame(now) {
       const dtr = Math.min(0.05, (now - last) / 1000);
       last = now;
-      /* cámara lenta: cuando al puntero le falta poco para cruzar la meta y un instante después */
+      /* cámara lenta: solo en los últimos metros, justo antes de cruzar la meta */
       const lp0 = R.horses.reduce((m, h) => Math.max(m, h.pos), 0);
       const lsp = R.horses.reduce((m, h) => (h.pos === lp0 ? h.sp : m), 0.8);
       const ttf = (100 - lp0) / ((100 / D) * Math.max(0.6, lsp)); /* seg. que le faltan al puntero */
-      if (R.finished.length > 0 && !holdSet) { holdR = 1.3; holdSet = true; }
+      if (R.finished.length > 0 && !holdSet) { holdR = 1.1; holdSet = true; }
       if (holdR > 0) holdR -= dtr;
-      const tgtS = (R.finished.length === 0 && lp0 >= 85 && ttf <= 1.5) || holdR > 0 ? 0.25 : 1;
+      const tgtS = (R.finished.length === 0 && lp0 >= 90 && ttf <= 0.8) || holdR > 0 ? 0.25 : 1;
       if (tgtS < 1 && !slowSaid) { slowSaid = true; say('🎬 ¡Cámara lenta!', 1.2); }
       slow += (tgtS - slow) * (1 - Math.exp(-dtr * 6));
       R.slow = slow;
@@ -2669,43 +2790,50 @@ applyTheme("guti");
             const ts = tr - h.rt;
             if (ts > 0) {
               const p = h.pos / 100;
-              /* estilo de carrera */
-              const st = h.style === 0 ? 1.1 - 0.22 * ss(0.15, 0.9, p)
-                : h.style === 1 ? 0.98 + 0.07 * Math.exp(-Math.pow((p - 0.62) / 0.22, 2))
-                : 0.9 + 0.22 * ss(0.4, 0.95, p);
-              const fat = 1 - 0.1 * ss(0.55, 1, p) * h.tire;
-              /* ruido de forma (cambia solo, es lo que vuelve todo impredecible) */
-              h.o += -h.o * 1.3 * dt + 0.11 * h.vol * Math.sqrt(dt) * gauss();
-              h.o = clamp(h.o, -0.2, 0.2);
-              /* eventos: tropiezos, arremetidas y segundo aire */
-              if (!h.ev && h.pos > 6 && h.pos < 93 && Math.random() < (5 / D / n) * dt) {
-                const r = Math.random();
-                if (r < 0.3) { h.ev = { k: 'tr', e: 0, d: 0.9, a: 0 }; if (h.rk < 6 || n <= 8) say(`⚠️ ¡<strong>${escapeHTML(h.name)}</strong> tropieza!`, 1.6); }
-                else if (r < 0.75) { h.ev = { k: 'su', e: 0, d: 1.6 + Math.random(), a: 0.22 + Math.random() * 0.08 }; if (h.rk < 6 || n <= 8) say(`💨 ¡<strong>${escapeHTML(h.name)}</strong> arremete!`, 1.6); }
-                else { h.ev = { k: 'sw', e: 0, d: 3 + Math.random() * 2, a: 0.1 }; if (h.rk < 6 || n <= 8) say(`🔥 ¡<strong>${escapeHTML(h.name)}</strong> saca otro aire!`, 1.6); }
+              /* estilo de carrera (efecto suave para que nadie lidere todo el recorrido) */
+              const st = h.style === 0 ? 1.03 - 0.06 * ss(0.15, 0.9, p)
+                : h.style === 1 ? 0.995 + 0.03 * Math.exp(-Math.pow((p - 0.62) / 0.22, 2))
+                : 0.97 + 0.07 * ss(0.4, 0.95, p);
+              const fat = 1 - 0.04 * ss(0.55, 1, p) * h.tire;
+              /* ruido de forma rápido + ciclos propios: cambian el orden todo el tiempo */
+              const tht = clamp(60 / D, 0.3, 4);
+              h.o += -h.o * tht * dt + 0.22 * h.vol * Math.sqrt(2 * tht * dt) * gauss();
+              h.o = clamp(h.o, -0.6, 0.6);
+              const cyc = (0.15 * Math.sin(h.w1 * ts + h.p1) + 0.1 * Math.sin(h.w2 * ts + h.p2)) * h.vol;
+              /* eventos: tropiezos, arremetidas, segundo aire y flaqueos */
+              if (!h.ev && h.pos > 5 && h.pos < 96 && Math.random() < (6 / D) * dt) {
+                const r = Math.random(), top = h.rk < 6 || n <= 8;
+                if (r < 0.2) { h.ev = { k: 'tr', e: 0, d: 0.9 * ek, a: 0 }; if (top) say(`⚠️ ¡<strong>${escapeHTML(h.name)}</strong> tropieza!`, 1.6); }
+                else if (r < 0.62) { h.ev = { k: 'su', e: 0, d: (1.4 + Math.random() * 1.4) * ek, a: 0.4 + Math.random() * 0.25 }; if (top) say(`💨 ¡<strong>${escapeHTML(h.name)}</strong> arremete!`, 1.6); }
+                else if (r < 0.84) { h.ev = { k: 'sw', e: 0, d: (3 + Math.random() * 2.5) * ek, a: 0.2 }; if (top) say(`🔥 ¡<strong>${escapeHTML(h.name)}</strong> saca otro aire!`, 1.6); }
+                else { h.ev = { k: 'fd', e: 0, d: (2.5 + Math.random() * 2) * ek, a: 0.3 }; }
               }
               let evf = 1;
               if (h.ev) {
                 h.ev.e += dt; const u = h.ev.e / h.ev.d;
                 if (u >= 1) h.ev = null;
-                else evf = h.ev.k === 'tr' ? 1 - 0.5 * (1 - u) * (1 - u) : 1 + h.ev.a * Math.sin(Math.PI * u);
+                else if (h.ev.k === 'tr') evf = 1 - 0.75 * (1 - u) * (1 - u);
+                else if (h.ev.k === 'fd') evf = 1 - h.ev.a * Math.sin(Math.PI * u);
+                else evf = 1 + h.ev.a * Math.sin(Math.PI * u);
               }
-              /* rebufo y reagrupe */
+              /* rebufo (el de atrás aprovecha), viento en contra al puntero y reagrupe */
               const ah = ord[h.rk - 1]; let sl = 0;
-              if (ah) { const gap = ah.pos - h.pos; if (gap > 0.4 && gap < 4) sl = 0.03; }
-              const rb = clamp((avg - h.pos) * 0.0025, -0.02, 0.035);
-              const base = Math.max(0.25, h.ab * st * fat * (1 + h.o) * evf * (1 + sl) * (1 + rb) * (1 + h.kick * ss(0.85, 1, p)));
+              if (ah) { const gap = ah.pos - h.pos; if (gap > 0.3 && gap < 5) sl = 0.06; }
+              const wind = h.rk === 0 ? 0.975 : 1;
+              const rb = clamp((avg - h.pos) * 0.012, -0.09, 0.16);
+              const base = Math.max(0.25, h.ab * st * fat * (1 + h.o + cyc) * evf * (1 + sl) * wind * (1 + rb) * (1 + h.kick * ss(0.85, 1, p)));
               const tgt = base * (1 - Math.exp(-ts / 0.8));
               h.sp += (tgt - h.sp) * (1 - Math.exp(-dt * 6));
             }
             const prev = h.pos;
             h.pos += (100 / D) * h.sp * dt;
             h.xw = h.pos;
-            h.amp = clamp(h.sp * 1.05, 0.15, 1.15);
-            h.gp += dt * (1.5 + 1.7 * Math.min(1.4, h.sp));
+            h.amp = clamp(h.sp * 1.25, 0.3, 1.3);
+            const pxs = (100 / D) * h.sp * kk;
+            h.gp += dt * clamp(Math.max(2.6 + 2.2 * Math.min(1.4, h.sp), pxs / (S * 1.8)), 2.2, 7.5);
 
             /* polvo */
-            if (h.sp > 0.5 && R.parts.length < 500 && Math.random() < Math.min(0.85, 2.4 / n) * Math.min(1, dt * 60) * h.sp) {
+            if (h.sp > 0.5 && R.parts.length < 500 && Math.random() < Math.min(0.9, 3.4 / n) * Math.min(1, dt * 60) * h.sp) {
               const L = 0.5 + Math.random() * 0.4;
               R.parts.push({ i: lane, wx: h.xw - (S * 0.5) / kk + (Math.random() - 0.5) * 0.15, y: R.ly[lane] + lh * 0.88 - Math.random() * S * 0.06, vx: (Math.random() - 0.5) * 0.2, vy: -(8 + Math.random() * 30) * (S / 100), r: S * (0.02 + Math.random() * 0.03), gr: S * 0.12, l: L, ml: L });
             }
@@ -2740,7 +2868,7 @@ applyTheme("guti");
       R.shake = go && R.finished.length < n ? 0.5 + 0.9 * Math.min(1.3, lead.sp) : 0;
 
       if (n > 1 && lead.i !== leadId) {
-        if (leadId !== -1 && go && tr > 2 && R.finished.length === 0) say(`🔄 ¡Cambia el puntero! <strong>${escapeHTML(lead.name)}</strong>`, 1.5);
+        if (leadId !== -1 && go && tr > 2 && R.finished.length === 0) say(`🔄 ¡Cambia el puntero! <strong>${escapeHTML(lead.name)}</strong>`, 1.2);
         leadId = lead.i;
       }
       if (sayT <= 0 && R.finished.length < n && go) {
