@@ -2958,11 +2958,21 @@ applyTheme("guti");
   sec.innerHTML = `<div class="race-layout">
     <div class="card">
       <h2>⚙️ Carrera de bolitas</h2>
+      <label>Tipo de carrera</label>
+      <select id="mbType"><option value="normal">🏁 Carrera normal</option><option value="elim">💀 Carrera con eliminaciones</option></select>
+      <div id="mbElimBox" style="display:none">
+        <label><input type="checkbox" id="mbCustom" style="width:auto"> Elegir rondas y eliminados</label>
+        <div id="mbCustomBox" style="display:none">
+          <label>Cantidad de rondas (incluye la final)</label><input type="number" id="mbRounds" min="1" max="99" value="3">
+          <label>Eliminados por ronda</label><input type="number" id="mbPer" min="1" max="99" value="1">
+          <div id="mbPlan" class="status"></div>
+        </div>
+      </div>
       <label>Duración: <span id="mbDurTxt">30</span> segundos</label>
-      <input type="range" id="mbDur" min="10" max="120" step="5" value="30">
+      <input type="range" id="mbDur" min="5" max="120" step="5" value="30">
       <label>Nombres (uno por línea, máximo 100)</label>
       <textarea id="mbNames"></textarea>
-      <div class="actions"><button class="btn soft" id="mbMap">🎲 Nuevo mapa</button></div>
+      <div class="actions"><button class="btn soft" id="mbMap">🎲 Nuevo mapa</button><button class="btn danger" id="mbRestart">🔄 Reiniciar</button></div>
       <h2 style="margin-top:12px">🏆 Puestos</h2>
       <div id="mbResults" class="history-list"></div>
       <div class="actions"><button class="btn soft" id="mbCopy">📋 Copiar puestos</button></div>
@@ -2977,7 +2987,7 @@ applyTheme("guti");
   $('mbNames').value = Array.from({ length: 8 }, (_, i) => 'Jugador ' + (i + 1)).join('\n');
 
   const ctx = $('mbCanvas').getContext('2d');
-  let map, balls = [], order = [], running = false, cam = -100;
+  let map, balls = [], order = [], running = false, cam = -100, ids = [], series = null, rows = [];
 
   /* ---------- Mapa al azar ---------- */
   function buildMap(dur) {
@@ -2985,15 +2995,11 @@ applyTheme("guti");
     const m = { pegs: [], segs: [], bars: [], slides: [], turbos: [], rows, finish: 160 + rows * 200 + 80 };
     let bag = [], prev = '';
     for (let r = 0; r < rows; r++) {
-      if (!bag.length) bag = ['pegs', 'bars', 'bumpers', 'ramp', 'funnel', 'cross', 'slides', 'turbo'].sort(() => Math.random() - 0.5);
+      if (!bag.length) bag = ['pegs', 'bars', 'bumpers', 'ramp', 'funnel', 'cross', 'slides', 'turbo', 'zigzag', 'roofs', 'rain'].sort(() => Math.random() - 0.5);
       let type = bag.pop();
       if (type === prev && bag.length) type = bag.pop();
       prev = type;
       const y = 160 + r * 200;
-      [15, 115].forEach((dy, k) => {
-        const d = k ? 8 : 0;
-        m.segs.push([0, y + dy + d, 46, y + dy + d + 30], [W, y + dy - d + 8, W - 46, y + dy - d + 38]);
-      });
       [115, 240, 360, 485].forEach(x => m.pegs.push({ x: x + rnd(-20, 20), y: y + 196, r: 9, e: 0.85, c: '#7ee8ff' }));
       if (type === 'pegs') {
         for (let j = 0; j < 3; j++)
@@ -3005,7 +3011,7 @@ applyTheme("guti");
         [170, 430].forEach(x => m.bars.push({ x, y: y + 100, h: 80, a: rnd(0, TAU), w: rnd(1.2, 2.4) * (Math.random() < 0.5 ? -1 : 1) }));
       } else if (type === 'ramp') {
         const left = Math.random() < 0.5;
-        m.segs.push(left ? [0, y + 40, 420, y + 150] : [W, y + 40, 180, y + 150]);
+        m.segs.push(left ? [0, y + 25, 400, y + 175] : [W, y + 25, 200, y + 175]);
       } else if (type === 'cross') {
         const a = rnd(0, TAU), w = rnd(1.4, 2.6) * (Math.random() < 0.5 ? -1 : 1);
         [0, Math.PI / 2].forEach(d => m.bars.push({ x: 300, y: y + 100, h: 90, a: a + d, w }));
@@ -3016,11 +3022,52 @@ applyTheme("guti");
       } else if (type === 'turbo') {
         [150, 450].forEach(x => m.turbos.push({ x: x + rnd(-60, 60), y: y + rnd(60, 150) }));
         for (let x = 80; x <= 520; x += 88) m.pegs.push({ x, y: y + 25, r: 7, e: 0.6, c: '#e8eefc' });
+      } else if (type === 'zigzag') {
+        const L = Math.random() < 0.5, X = x => L ? x : W - x;
+        m.segs.push([X(0), y + 15, X(290), y + 120], [X(W), y + 65, X(330), y + 180]);
+      } else if (type === 'roofs') {
+        [150, 450].forEach(x => m.segs.push([x, y + 55, x - 65, y + 115], [x, y + 55, x + 65, y + 115]));
+        m.pegs.push({ x: 300, y: y + 100, r: 30, e: 0.9, kick: 160, c: '#ffd23f' });
+      } else if (type === 'rain') {
+        for (let j = 0; j < 4; j++)
+          for (let x = 65 + (j % 2) * 40; x <= 540; x += 80)
+            m.pegs.push({ x: x + rnd(-12, 12), y: y + 25 + j * 45 + rnd(-6, 6), r: rnd(5, 9), e: 0.8, c: '#9dffb0' });
       } else {
         const c = rnd(220, 380);
         m.segs.push([0, y + 40, c - 50, y + 140], [W, y + 40, c + 50, y + 140]);
       }
     }
+    return clean(m);
+  }
+
+  const dist = (x, y, g) => {
+    const dx = g[2] - g[0], dy = g[3] - g[1];
+    const t = Math.max(0, Math.min(1, ((x - g[0]) * dx + (y - g[1]) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(x - g[0] - dx * t, y - g[1] - dy * t);
+  };
+
+  /* Sin rincones: entre dos obstáculos siempre tiene que pasar una bolita */
+  function clean(m) {
+    const gap = 2 * R + 6, main = m.segs.slice();
+    for (let y = 175; y < m.finish - 130; y += 100)
+      [[0, 42], [W, W - 42]].forEach(([wall, tip]) => {
+        const g = [wall, y, tip, y + 46];
+        const near = [0, 0.25, 0.5, 0.75, 1].some(k => {
+          const x = wall + (tip - wall) * k, yy = y + 46 * k;
+          return main.some(o => dist(x, yy, o) < gap + 10) || m.bars.some(o => Math.hypot(x - o.x, yy - o.y) < o.h + gap);
+        });
+        if (!near) m.segs.push(g);
+      });
+    const kept = [];
+    m.pegs.forEach(p => {
+      const free = p.x - p.r >= gap && W - p.x - p.r >= gap
+        && m.segs.every(g => dist(p.x, p.y, g) >= p.r + 5 + gap)
+        && m.bars.every(o => Math.hypot(p.x - o.x, p.y - o.y) >= o.h + 5 + p.r + gap)
+        && m.slides.every(o => Math.abs(p.y - o.y) >= p.r + 27 + gap || Math.abs(p.x - o.x) >= 125 + p.r + gap)
+        && kept.every(q => Math.hypot(p.x - q.x, p.y - q.y) >= p.r + q.r + gap);
+      if (free) kept.push(p);
+    });
+    m.pegs = kept;
     return m;
   }
 
@@ -3047,7 +3094,8 @@ applyTheme("guti");
   }
   const slide = (o, t) => {
     const x = o.x + Math.sin(o.a + o.w * t) * 70;
-    return [x - 55, o.y, x + 55, o.y];
+    const d = o.x < W / 2 ? 22 : -22;
+    return [x - 50, o.y - d, x + 50, o.y + d];
   };
   const ends = (o, t) => {
     const a = o.a + o.w * t, cx = Math.cos(a) * o.h, cy = Math.sin(a) * o.h;
@@ -3096,9 +3144,10 @@ applyTheme("guti");
           for (const p of m.pegs) if (Math.abs(p.y - b.y) < p.r + R) hit(b, p.x, p.y, p.r, p.e, 0, 0, p.kick);
           for (const g of m.segs) if (b.y > Math.min(g[1], g[3]) - 20 && b.y < Math.max(g[1], g[3]) + 20) hitSeg(b, ...g);
           for (const o of m.bars) if (Math.abs(o.y - b.y) < o.h + 20) hitSeg(b, ...ends(o, t + sub * h), o);
-          for (const o of m.slides) if (Math.abs(o.y - b.y) < 20) {
+          for (const o of m.slides) if (Math.abs(o.y - b.y) < 40) {
             const g = slide(o, t);
-            hit(b, Math.max(g[0], Math.min(g[2], b.x)), o.y, 5, 0.5, 70 * o.w * Math.cos(o.a + o.w * t), 0, 40);
+            const u = Math.max(0, Math.min(1, ((b.x - g[0]) * 100 + (b.y - g[1]) * (g[3] - g[1])) / (1e4 + (g[3] - g[1]) ** 2)));
+            hit(b, g[0] + 100 * u, g[1] + (g[3] - g[1]) * u, 5, 0.5, 70 * o.w * Math.cos(o.a + o.w * t), 0, 40);
           }
           for (const p of m.turbos) if (t > (b.cool || 0) && Math.hypot(b.x - p.x, b.y - p.y) < 24 + R) {
             b.cool = t + 1.5; b.vx = rnd(-300, 300); b.vy = Math.random() < 0.6 ? rnd(250, 420) : -rnd(150, 300);
@@ -3113,8 +3162,8 @@ applyTheme("guti");
         /* antitrabas */
         if (b.y > b.mark + 30) { b.mark = b.y; b.since = 0; b.kicked = 0; return; }
         b.since += DT;
-        if (b.since > 5) { b.y += 45; b.mark = b.y; b.since = 0; b.kicked = 0; }
-        else if (b.since > 2.5 && !b.kicked) { b.kicked = 1; b.vx = rnd(-220, 220); b.vy = -120; }
+        if (b.since > 3.5) { b.x += (W / 2 - b.x) * 0.25; b.y += 45; b.stuck = (b.stuck || 0) + 1; b.mark = b.y; b.since = 0; b.kicked = 0; }
+        else if (b.since > 1.5 && !b.kicked) { b.kicked = 1; b.vx = (b.x < W / 2 ? 1 : -1) * rnd(120, 260); b.vy = -120; m.kicks = (m.kicks || 0) + 1; }
       });
       const fr = new Float32Array(n * 2);
       s.forEach((b, i) => { fr[i * 2] = b.x; fr[i * 2 + 1] = b.y; });
@@ -3122,6 +3171,7 @@ applyTheme("guti");
     }
     s.map((b, i) => ({ i, y: b.y, done: b.done })).filter(o => !o.done)
       .sort((a, b) => b.y - a.y).forEach(o => fin.push({ i: o.i, f: frames.length - 1 }));
+    m.tp = s.reduce((a, b) => a + (b.stuck || 0), 0);
     return { frames, fin };
   }
 
@@ -3159,7 +3209,7 @@ applyTheme("guti");
     }
     if (old) balls.forEach((_, i) => {
       const y = fr[i * 2 + 1];
-      if (y < map.finish && seen(y)) line([old[i * 2], old[i * 2 + 1], fr[i * 2], y], `hsla(${(i * 137.5) % 360},90%,60%,.35)`, R);
+      if (y < map.finish && seen(y)) line([old[i * 2], old[i * 2 + 1], fr[i * 2], y], `hsla(${(ids[i] * 137.5) % 360},90%,60%,.35)`, R);
     });
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
     ctx.font = '800 11px sans-serif';
@@ -3171,7 +3221,7 @@ applyTheme("guti");
       const dir = Math.atan2(vy, vx), k = Math.min(0.25, Math.hypot(vx, vy) / 100);
       ctx.save(); ctx.translate(x, y);
       ctx.rotate(dir); ctx.scale(1 + k, 1 - k); ctx.rotate(-dir);
-      circle(0, 0, R, `hsl(${(i * 137.5) % 360},85%,${i % 2 ? 45 : 62}%)`);
+      circle(0, 0, R, `hsl(${(ids[i] * 137.5) % 360},85%,${ids[i] % 2 ? 45 : 62}%)`);
       const spin = (x + y * 0.4) / R;
       ctx.strokeStyle = '#ffffff99'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(0, 0, R - 3, spin, spin + 1.6); ctx.stroke();
@@ -3185,68 +3235,131 @@ applyTheme("guti");
     ctx.restore();
     /* barra de avance */
     ctx.fillStyle = '#ffffff22'; ctx.fillRect(W - 16, 20, 8, VH - 40);
-    if (fr) balls.forEach((_, i) => circle(W - 12, 20 + (VH - 40) * Math.max(0, Math.min(1, fr[i * 2 + 1] / map.finish)), 4, `hsl(${(i * 137.5) % 360},90%,60%)`));
+    if (fr) balls.forEach((_, i) => circle(W - 12, 20 + (VH - 40) * Math.max(0, Math.min(1, fr[i * 2 + 1] / map.finish)), 4, `hsl(${(ids[i] * 137.5) % 360},90%,60%)`));
   }
 
   /* ---------- Control ---------- */
   const names = () => $('mbNames').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 100);
 
+  const int = id => Math.max(1, Math.min(99, parseInt($(id).value) || 1));
+  const rules = () => $('mbCustom').checked ? { max: int('mbRounds'), per: int('mbPer') } : { max: Infinity, per: 1 };
+  const isFinal = () => series.round >= series.max || series.alive.length <= series.per + 1;
+
+  function options() {
+    $('mbElimBox').style.display = $('mbType').value === 'elim' ? 'block' : 'none';
+    $('mbCustomBox').style.display = $('mbCustom').checked ? 'block' : 'none';
+    const { max, per } = rules();
+    let left = names().length, r = 1;
+    while (r < max && left > per + 1) { left -= per; r++; }
+    $('mbPlan').textContent = names().length < 2 ? 'Hacen falta al menos 2 nombres.'
+      : `Se juegan ${r} ronda${r > 1 ? 's' : ''} y la final es entre ${left}.` + (max !== Infinity && r < max ? ' No alcanzan los jugadores para más rondas.' : '');
+  }
+
+  const BTN = () => !series ? '🏁 ¡LARGAR!' : isFinal() ? (series.alive.length === 2 ? '⚔️ ¡FINAL 1 VS 1!' : `🏆 ¡FINAL! (${series.alive.length})`) : `▶️ Siguiente carrera (${series.alive.length} en pie)`;
+
+  function render(list) {
+    rows = list.map(r => `${r.pos}º ${r.n}`);
+    $('mbResults').innerHTML = list.length ? list.map(r =>
+      `<div class="history-item ${r.pos <= 3 ? 'tier' : 'match'}"><span><strong>${escapeHTML(r.n)}</strong></span><b>${r.out ? '❌' : medal(r.pos)} ${r.pos}º</b></div>`).join('')
+      : emptyMsg('Todavía no hay resultados.');
+  }
+  const outRows = () => series.out.map((n, k) => ({ n, pos: series.alive.length + series.out.length - k, out: true })).reverse();
+
   function reset(newMap) {
     if (running) return;
-    balls = names(); order = [];
+    const list = series ? series.alive : names().map((n, id) => ({ n, id }));
+    balls = list.map(o => o.n); ids = list.map(o => o.id); order = [];
     if (newMap || !map) map = buildMap(+$('mbDur').value);
     cam = balls.length > 60 ? -150 : -100;
-    $('mbResults').innerHTML = emptyMsg('Todavía no hay resultados.');
+    render(series ? outRows() : []);
+    $('mbGo').textContent = BTN();
     $('mbStatus').textContent = balls.length ? balls.length + ' bolitas listas.' : 'Escribí al menos un nombre.';
     draw(null, 0);
   }
+  const restart = () => { if (!running) { series = null; options(); reset(true); } };
 
   function lock(v) {
     running = v;
-    ['mbGo', 'mbDur', 'mbNames', 'mbMap'].forEach(id => { $(id).disabled = v; });
+    ['mbGo', 'mbDur', 'mbNames', 'mbMap', 'mbType', 'mbRestart', 'mbCustom', 'mbRounds', 'mbPer'].forEach(id => { $(id).disabled = v; });
+  }
+
+  function popup(title, html, gif) {
+    $('modalCard').className = 'victory tier-modal';
+    $('winnerName').className = 'winner-name tier-box';
+    $('modalTitle').textContent = title;
+    $('winnerName').innerHTML = html;
+    openModal(gif);
+  }
+  const WIN = 'https://giphy.com/embed/OdOArbU8HKuWtuoBsf', LOSE = 'https://giphy.com/embed/hMDkLT1MkXJISMGCAO';
+
+  function finish(sim) {
+    lock(false);
+    if (!series) {
+      popup('🏁 ¡LLEGADA!', order.slice(0, 3).map((n, k) => `<div>${medal(k + 1)} <strong>${escapeHTML(n)}</strong></div>`).join(''), WIN);
+    } else if (isFinal()) {
+      const ranked = sim.fin.map(o => series.alive[o.i]), win = ranked[0];
+      for (let k = ranked.length - 1; k > 0; k--) series.out.push(ranked[k].n);
+      series.alive = [win];
+      render([{ n: win.n, pos: 1 }, ...outRows()]);
+      series = null;
+      popup('🏆 ¡CAMPEÓN!', `<strong>${escapeHTML(win.n)}</strong>`, WIN);
+      $('mbStatus').innerHTML = `🏆 Campeón: <strong>${escapeHTML(win.n)}</strong>`;
+    } else {
+      const losers = sim.fin.slice(-series.per).reverse().map(o => o.i);
+      const gone = losers.map(i => series.alive[i].n);
+      series.alive = series.alive.filter((_, i) => !losers.includes(i));
+      series.out.push(...gone);
+      series.round++;
+      map = null; /* la próxima ronda estrena mapa */
+      render(outRows());
+      popup(gone.length > 1 ? '❌ ELIMINADOS' : '❌ ELIMINADO', gone.map(n => `<div><strong>${escapeHTML(n)}</strong></div>`).join(''), LOSE);
+      $('mbStatus').innerHTML = `Quedan <strong>${series.alive.length}</strong> en pie.`;
+    }
+    $('mbGo').textContent = BTN();
   }
 
   function start() {
     if (running) return;
+    const elim = $('mbType').value === 'elim';
     reset(false);
     if (!balls.length) return;
+    if (elim && !series) {
+      if (balls.length < 2) { $('mbStatus').textContent = 'Carrera con eliminaciones necesita al menos 2 nombres.'; return; }
+      series = { alive: balls.map((n, i) => ({ n, id: ids[i] })), out: [], round: 1, ...rules() };
+    }
     lock(true);
     $('mbStatus').textContent = '⏳ Preparando la pista…';
     setTimeout(() => {
       const dur = +$('mbDur').value;
       const sim = simulate(map, balls.length, dur);
       const rate = (sim.fin[0].f * DT) / dur;
+      const cut = !!series && !isFinal();
+      const needed = !series ? balls.length : cut ? balls.length - series.per : 1;
       let t = 0, last = performance.now(), shown = 0;
       function frame(now) {
         const step = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
         t += step * (shown ? Math.max(1, rate) * 1.5 : rate);
         const f = Math.min(sim.frames.length - 1, Math.floor(t / DT)), fr = sim.frames[f];
-        let lead = -1, ly = -1e9;
+        let lead = -1, ly = -1e9, tail = -1, ty = 1e9;
         for (let i = 0; i < balls.length; i++) {
           const y = fr[i * 2 + 1];
           if (y < map.finish && y > ly) { ly = y; lead = i; }
+          if (y < map.finish && y < ty) { ty = y; tail = i; }
         }
-        const target = Math.min(map.finish - VH * 0.75, (lead < 0 ? map.finish : ly) - VH * 0.55);
+        /* la cámara sigue al puntero y, tras la primera llegada en eliminación, al que viene último */
+        const focus = cut && shown ? ty : ly;
+        const target = Math.min(map.finish - VH * 0.75, (lead < 0 ? map.finish : focus) - VH * 0.55);
         cam += (target - cam) * Math.min(1, step * 5);
         draw(fr, f * DT, sim.frames[Math.max(0, f - 5)]);
         const before = shown;
-        while (shown < sim.fin.length && sim.fin[shown].f <= f) order.push(balls[sim.fin[shown++].i]);
-        if (shown !== before) {
-          $('mbResults').innerHTML = order.map((n, k) =>
-            `<div class="history-item ${k < 3 ? 'tier' : 'match'}"><span><strong>${escapeHTML(n)}</strong></span><b>${medal(k + 1)} ${k + 1}º</b></div>`).join('');
-        }
-        $('mbStatus').innerHTML = shown
-          ? `🏁 Ganador: <strong>${escapeHTML(order[0])}</strong>`
+        while (shown < needed && shown < sim.fin.length && sim.fin[shown].f <= f) order.push(balls[sim.fin[shown++].i]);
+        if (shown !== before && !series) render(order.map((n, k) => ({ n, pos: k + 1 })));
+        $('mbStatus').innerHTML = cut
+          ? `💀 En peligro: <strong>${escapeHTML(balls[tail] || '')}</strong> · ${shown}/${needed} a salvo`
+          : shown ? `🏁 Ganador: <strong>${escapeHTML(order[0])}</strong>`
           : `⏱️ ${Math.max(0, Math.ceil(dur - t / rate))}s · Va primero: <strong>${escapeHTML(balls[lead] || '')}</strong>`;
-        if (shown < sim.fin.length) requestAnimationFrame(frame);
-        else {
-          lock(false);
-          $('modalCard').className = 'victory tier-modal';
-          $('winnerName').className = 'winner-name tier-box';
-          $('modalTitle').textContent = '🏁 ¡LLEGADA!';
-          $('winnerName').innerHTML = order.slice(0, 3).map((n, k) => `<div>${medal(k + 1)} <strong>${escapeHTML(n)}</strong></div>`).join('');
-          openModal('https://giphy.com/embed/OdOArbU8HKuWtuoBsf');
-        }
+        if (shown < needed) requestAnimationFrame(frame);
+        else finish(sim);
       }
       requestAnimationFrame(frame);
     }, 50);
@@ -3265,13 +3378,16 @@ applyTheme("guti");
   $('themeSelect').addEventListener('change', title);
   $('mbGo').addEventListener('click', start);
   $('mbMap').addEventListener('click', () => reset(true));
-  $('mbNames').addEventListener('input', () => reset(false));
+  $('mbNames').addEventListener('input', restart);
+  ['mbCustom', 'mbRounds', 'mbPer'].forEach(id => $(id).addEventListener('change', restart));
+  $('mbType').addEventListener('change', restart);
+  $('mbRestart').addEventListener('click', restart);
   $('mbDur').addEventListener('input', e => { $('mbDurTxt').textContent = e.target.value; reset(true); });
   $('mbCopy').addEventListener('click', () => {
     const btn = $('mbCopy');
-    if (!order.length) return flashButton(btn, '⚠️ No hay nada para copiar');
+    if (!rows.length) return flashButton(btn, '⚠️ No hay nada para copiar');
     const head = state.raffleTitle.trim();
-    const text = (head ? head + '\n\n' : '') + order.map((n, k) => `${k + 1}º ${n}`).join('\n');
+    const text = (head ? head + '\n\n' : '') + rows.join('\n');
     Promise.resolve().then(() => navigator.clipboard.writeText(text))
       .then(() => flashButton(btn, '✅ ¡Copiado!'), () => flashButton(btn, '⚠️ No se pudo copiar'));
   });
