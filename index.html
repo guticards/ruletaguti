@@ -2937,4 +2937,354 @@ applyTheme("guti");
 </script>
 
 </body>
+<!-- ===== CARRERA DE BOLITAS: pegar justo antes de </body> ===== -->
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const W = 600, VH = 800, R = 11, DT = 1 / 60, TAU = Math.PI * 2;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  /* ---------- Interfaz ---------- */
+  const tab = document.createElement('button');
+  tab.className = 'tab'; tab.dataset.mode = 'bolitas'; tab.textContent = '🔵 Carrera de bolitas';
+  document.querySelector('.tabs').appendChild(tab);
+
+  const style = document.createElement('style');
+  style.textContent = '#mbCanvas{width:100%;max-width:600px;height:auto;margin:8px auto;border-radius:14px!important;cursor:default;will-change:auto;background:#0d1424}#bolitas textarea{height:220px}';
+  document.head.appendChild(style);
+
+  const sec = document.createElement('section');
+  sec.id = 'bolitas'; sec.className = 'mode';
+  sec.innerHTML = `<div class="race-layout">
+    <div class="card">
+      <h2>⚙️ Carrera de bolitas</h2>
+      <label>Duración: <span id="mbDurTxt">30</span> segundos</label>
+      <input type="range" id="mbDur" min="10" max="120" step="5" value="30">
+      <label>Nombres (uno por línea, máximo 100)</label>
+      <textarea id="mbNames"></textarea>
+      <div class="actions"><button class="btn soft" id="mbMap">🎲 Nuevo mapa</button></div>
+      <h2 style="margin-top:12px">🏆 Puestos</h2>
+      <div id="mbResults" class="history-list"></div>
+      <div class="actions"><button class="btn soft" id="mbCopy">📋 Copiar puestos</button></div>
+    </div>
+    <div class="card">
+      <button class="btn primary spin-button" id="mbGo">🏁 ¡LARGAR!</button>
+      <div id="mbStatus" class="status"></div>
+      <canvas id="mbCanvas" width="600" height="800"></canvas>
+    </div>
+  </div>`;
+  document.querySelector('main').appendChild(sec);
+  $('mbNames').value = Array.from({ length: 8 }, (_, i) => 'Jugador ' + (i + 1)).join('\n');
+
+  const ctx = $('mbCanvas').getContext('2d');
+  let map, balls = [], order = [], running = false, cam = -100;
+
+  /* ---------- Mapa al azar ---------- */
+  function buildMap(dur) {
+    const rows = Math.max(5, Math.round(dur * 110 / 200));
+    const m = { pegs: [], segs: [], bars: [], slides: [], turbos: [], rows, finish: 160 + rows * 200 + 80 };
+    let bag = [], prev = '';
+    for (let r = 0; r < rows; r++) {
+      if (!bag.length) bag = ['pegs', 'bars', 'bumpers', 'ramp', 'funnel', 'cross', 'slides', 'turbo'].sort(() => Math.random() - 0.5);
+      let type = bag.pop();
+      if (type === prev && bag.length) type = bag.pop();
+      prev = type;
+      const y = 160 + r * 200;
+      [15, 115].forEach((dy, k) => {
+        const d = k ? 8 : 0;
+        m.segs.push([0, y + dy + d, 46, y + dy + d + 30], [W, y + dy - d + 8, W - 46, y + dy - d + 38]);
+      });
+      [115, 240, 360, 485].forEach(x => m.pegs.push({ x: x + rnd(-20, 20), y: y + 196, r: 9, e: 0.85, c: '#7ee8ff' }));
+      if (type === 'pegs') {
+        for (let j = 0; j < 3; j++)
+          for (let x = 55 + (j % 2) * 35; x <= 550; x += 70)
+            m.pegs.push({ x: x + rnd(-5, 5), y: y + 30 + j * 65, r: 7, e: 0.75, c: '#e8eefc' });
+      } else if (type === 'bumpers') {
+        [150, 300, 450].forEach(x => m.pegs.push({ x: x + rnd(-20, 20), y: y + rnd(60, 140), r: 28, e: 0.9, kick: 140, c: '#ff5d8f' }));
+      } else if (type === 'bars') {
+        [170, 430].forEach(x => m.bars.push({ x, y: y + 100, h: 80, a: rnd(0, TAU), w: rnd(1.2, 2.4) * (Math.random() < 0.5 ? -1 : 1) }));
+      } else if (type === 'ramp') {
+        const left = Math.random() < 0.5;
+        m.segs.push(left ? [0, y + 40, 420, y + 150] : [W, y + 40, 180, y + 150]);
+      } else if (type === 'cross') {
+        const a = rnd(0, TAU), w = rnd(1.4, 2.6) * (Math.random() < 0.5 ? -1 : 1);
+        [0, Math.PI / 2].forEach(d => m.bars.push({ x: 300, y: y + 100, h: 90, a: a + d, w }));
+        [75, 525].forEach(x => [50, 150].forEach(dy => m.pegs.push({ x, y: y + dy, r: 16, e: 0.9, kick: 100, c: '#b388ff' })));
+      } else if (type === 'slides') {
+        [[200, 60], [400, 145]].forEach(([x, dy]) => m.slides.push({ x, y: y + dy, a: rnd(0, TAU), w: rnd(1.2, 2.4) }));
+        [60, 540].forEach(x => m.pegs.push({ x, y: y + 100, r: 12, e: 0.8, c: '#e8eefc' }));
+      } else if (type === 'turbo') {
+        [150, 450].forEach(x => m.turbos.push({ x: x + rnd(-60, 60), y: y + rnd(60, 150) }));
+        for (let x = 80; x <= 520; x += 88) m.pegs.push({ x, y: y + 25, r: 7, e: 0.6, c: '#e8eefc' });
+      } else {
+        const c = rnd(220, 380);
+        m.segs.push([0, y + 40, c - 50, y + 140], [W, y + 40, c + 50, y + 140]);
+      }
+    }
+    return m;
+  }
+
+  /* ---------- Física ---------- */
+  function hit(b, cx, cy, rad, e, sx, sy, kick) {
+    let dx = b.x - cx, dy = b.y - cy, d = Math.hypot(dx, dy);
+    const min = R + rad;
+    if (d >= min) return;
+    if (!d) { dx = 0; dy = -1; d = 1; }
+    const nx = dx / d, ny = dy / d;
+    b.x = cx + nx * min; b.y = cy + ny * min;
+    const vn = (b.vx - sx) * nx + (b.vy - sy) * ny;
+    if (vn < 0) {
+      b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny;
+      if (kick) { b.vx += nx * kick; b.vy += ny * kick; }
+      b.vx += rnd(-8, 8);
+    }
+  }
+  function hitSeg(b, x1, y1, x2, y2, bar) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const t = Math.max(0, Math.min(1, ((b.x - x1) * dx + (b.y - y1) * dy) / (dx * dx + dy * dy)));
+    const cx = x1 + dx * t, cy = y1 + dy * t;
+    hit(b, cx, cy, 5, 0.3, bar ? -bar.w * (cy - bar.y) : 0, bar ? bar.w * (cx - bar.x) : 0);
+  }
+  const slide = (o, t) => {
+    const x = o.x + Math.sin(o.a + o.w * t) * 70;
+    return [x - 55, o.y, x + 55, o.y];
+  };
+  const ends = (o, t) => {
+    const a = o.a + o.w * t, cx = Math.cos(a) * o.h, cy = Math.sin(a) * o.h;
+    return [o.x - cx, o.y - cy, o.x + cx, o.y + cy];
+  };
+
+  function simulate(m, n, dur) {
+    const slots = Array.from({ length: n }, (_, i) => i).sort(() => Math.random() - 0.5);
+    const s = slots.map(k => ({
+      x: 43 + (k % 20) * 27 + rnd(-1, 1), y: 80 - Math.floor(k / 20) * 27,
+      vx: rnd(-10, 10), vy: 0, done: 0, mark: 80 - Math.floor(k / 20) * 27, since: 0, kicked: 0
+    }));
+    const frames = [], fin = [], max = (dur * 5 + 60) / DT;
+    for (let f = 0; f < max && fin.length < n; f++) {
+      const t = f * DT;
+      let top = -1e9, low = 1e9;
+      for (const b of s) if (!b.done) { top = Math.max(top, b.y); low = Math.min(low, b.y); }
+      for (let sub = 0; sub < 2; sub++) {
+        const h = DT / 2;
+        for (const b of s) {
+          if (b.done) continue;
+          b.vy += 600 * h; b.vx *= 1 - h; b.vy *= 1 - (2.3 + 1.5 * (b.y - low) / Math.max(200, top - low)) * h;
+          const v = Math.hypot(b.vx, b.vy);
+          if (v > 450) { b.vx *= 450 / v; b.vy *= 450 / v; }
+          b.x += b.vx * h; b.y += b.vy * h;
+        }
+        for (let i = 0; i < n; i++) {
+          const a = s[i];
+          if (a.done) continue;
+          for (let j = i + 1; j < n; j++) {
+            const b = s[j];
+            if (b.done || Math.abs(a.y - b.y) >= 2 * R || Math.abs(a.x - b.x) >= 2 * R) continue;
+            const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01;
+            if (d >= 2 * R) continue;
+            const nx = dx / d, ny = dy / d, push = (2 * R - d) / 2;
+            a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
+            const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+            if (rv < 0) {
+              const k = rv * 0.95;
+              a.vx += k * nx; a.vy += k * ny; b.vx -= k * nx; b.vy -= k * ny;
+            }
+          }
+        }
+        for (const b of s) {
+          if (b.done) continue;
+          for (const p of m.pegs) if (Math.abs(p.y - b.y) < p.r + R) hit(b, p.x, p.y, p.r, p.e, 0, 0, p.kick);
+          for (const g of m.segs) if (b.y > Math.min(g[1], g[3]) - 20 && b.y < Math.max(g[1], g[3]) + 20) hitSeg(b, ...g);
+          for (const o of m.bars) if (Math.abs(o.y - b.y) < o.h + 20) hitSeg(b, ...ends(o, t + sub * h), o);
+          for (const o of m.slides) if (Math.abs(o.y - b.y) < 20) {
+            const g = slide(o, t);
+            hit(b, Math.max(g[0], Math.min(g[2], b.x)), o.y, 5, 0.5, 70 * o.w * Math.cos(o.a + o.w * t), 0, 40);
+          }
+          for (const p of m.turbos) if (t > (b.cool || 0) && Math.hypot(b.x - p.x, b.y - p.y) < 24 + R) {
+            b.cool = t + 1.5; b.vx = rnd(-300, 300); b.vy = Math.random() < 0.6 ? rnd(250, 420) : -rnd(150, 300);
+          }
+          if (b.x < R) { b.x = R; b.vx = Math.abs(b.vx) * 0.8 + 60; }
+          if (b.x > W - R) { b.x = W - R; b.vx = -Math.abs(b.vx) * 0.8 - 60; }
+        }
+      }
+      s.forEach((b, i) => {
+        if (b.done) return;
+        if (b.y >= m.finish) { b.done = 1; fin.push({ i, f }); return; }
+        /* antitrabas */
+        if (b.y > b.mark + 30) { b.mark = b.y; b.since = 0; b.kicked = 0; return; }
+        b.since += DT;
+        if (b.since > 5) { b.y += 45; b.mark = b.y; b.since = 0; b.kicked = 0; }
+        else if (b.since > 2.5 && !b.kicked) { b.kicked = 1; b.vx = rnd(-220, 220); b.vy = -120; }
+      });
+      const fr = new Float32Array(n * 2);
+      s.forEach((b, i) => { fr[i * 2] = b.x; fr[i * 2 + 1] = b.y; });
+      frames.push(fr);
+    }
+    s.map((b, i) => ({ i, y: b.y, done: b.done })).filter(o => !o.done)
+      .sort((a, b) => b.y - a.y).forEach(o => fin.push({ i: o.i, f: frames.length - 1 }));
+    return { frames, fin };
+  }
+
+  /* ---------- Dibujo ---------- */
+  const line = (g, color, width) => {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(g[0], g[1]); ctx.lineTo(g[2], g[3]); ctx.stroke();
+  };
+  const circle = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+
+  const glow = (g, c) => { line(g, c + '40', 20); line(g, c, 10); line(g, '#ffffffaa', 2); };
+  const orb = (x, y, r, c) => { circle(x, y, r + 5, c + '40'); circle(x, y, r, c); circle(x - r / 3, y - r / 3, r / 4, '#ffffffcc'); };
+
+  function draw(fr, t, old) {
+    const bg = ctx.createLinearGradient(0, 0, 0, VH);
+    const hue = (220 + cam / 25) % 360;
+    bg.addColorStop(0, `hsl(${hue},55%,9%)`); bg.addColorStop(1, `hsl(${(hue + 50) % 360},60%,16%)`);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, VH);
+    for (let i = 0; i < 70; i++) circle((i * 97) % W, ((i * 173 - cam * 0.3) % VH + VH) % VH, i % 3 ? 1 : 2, '#ffffff55');
+    line([2, 0, 2, VH], '#5ee0c0', 4); line([W - 2, 0, W - 2, VH], '#ff5d8f', 4);
+    ctx.save(); ctx.translate(0, -cam);
+    const seen = y => y > cam - 220 && y < cam + VH + 220;
+    map.segs.forEach(g => { if (seen(g[1])) glow(g, '#5ee0c0'); });
+    map.bars.forEach(o => { if (seen(o.y)) { glow(ends(o, t), '#ffc53d'); orb(o.x, o.y, 8, '#ff8f3d'); } });
+    map.slides.forEach(o => { if (seen(o.y)) glow(slide(o, t), '#4da6ff'); });
+    map.pegs.forEach(p => { if (seen(p.y)) orb(p.x, p.y, p.r, p.c); });
+    map.turbos.forEach(p => {
+      if (!seen(p.y)) return;
+      orb(p.x, p.y, 20 + Math.sin(t * 8) * 3, '#39ff88');
+      ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('⚡', p.x, p.y);
+    });
+    for (let x = 0; x < W; x += 20) for (let j = 0; j < 2; j++) {
+      ctx.fillStyle = (x / 20 + j) % 2 ? '#000' : '#fff';
+      ctx.fillRect(x, map.finish + j * 20, 20, 20);
+    }
+    if (old) balls.forEach((_, i) => {
+      const y = fr[i * 2 + 1];
+      if (y < map.finish && seen(y)) line([old[i * 2], old[i * 2 + 1], fr[i * 2], y], `hsla(${(i * 137.5) % 360},90%,60%,.35)`, R);
+    });
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+    ctx.font = '800 11px sans-serif';
+    balls.forEach((name, i) => {
+      const x = fr ? fr[i * 2] : 43 + (i % 20) * 27;
+      const y = fr ? fr[i * 2 + 1] : 80 - Math.floor(i / 20) * 27;
+      if (y >= map.finish || !seen(y)) return;
+      const vx = fr && old ? x - old[i * 2] : 0, vy = fr && old ? y - old[i * 2 + 1] : 0;
+      const dir = Math.atan2(vy, vx), k = Math.min(0.25, Math.hypot(vx, vy) / 100);
+      ctx.save(); ctx.translate(x, y);
+      ctx.rotate(dir); ctx.scale(1 + k, 1 - k); ctx.rotate(-dir);
+      circle(0, 0, R, `hsl(${(i * 137.5) % 360},85%,${i % 2 ? 45 : 62}%)`);
+      const spin = (x + y * 0.4) / R;
+      ctx.strokeStyle = '#ffffff99'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, R - 3, spin, spin + 1.6); ctx.stroke();
+      const lx = vx || vy ? Math.cos(dir) * 1.5 : 0, ly = vx || vy ? Math.sin(dir) * 1.5 : 1;
+      [-4, 4].forEach(ex => { circle(ex, -1, 3.2, '#fff'); circle(ex + lx, ly - 1, 1.6, '#111'); });
+      ctx.restore();
+      const label = name.length > 12 ? name.slice(0, 11) + '…' : name;
+      ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(label, x, y - R - 3);
+      ctx.fillStyle = '#fff'; ctx.fillText(label, x, y - R - 3);
+    });
+    ctx.restore();
+    /* barra de avance */
+    ctx.fillStyle = '#ffffff22'; ctx.fillRect(W - 16, 20, 8, VH - 40);
+    if (fr) balls.forEach((_, i) => circle(W - 12, 20 + (VH - 40) * Math.max(0, Math.min(1, fr[i * 2 + 1] / map.finish)), 4, `hsl(${(i * 137.5) % 360},90%,60%)`));
+  }
+
+  /* ---------- Control ---------- */
+  const names = () => $('mbNames').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 100);
+
+  function reset(newMap) {
+    if (running) return;
+    balls = names(); order = [];
+    if (newMap || !map) map = buildMap(+$('mbDur').value);
+    cam = balls.length > 60 ? -150 : -100;
+    $('mbResults').innerHTML = emptyMsg('Todavía no hay resultados.');
+    $('mbStatus').textContent = balls.length ? balls.length + ' bolitas listas.' : 'Escribí al menos un nombre.';
+    draw(null, 0);
+  }
+
+  function lock(v) {
+    running = v;
+    ['mbGo', 'mbDur', 'mbNames', 'mbMap'].forEach(id => { $(id).disabled = v; });
+  }
+
+  function start() {
+    if (running) return;
+    reset(false);
+    if (!balls.length) return;
+    lock(true);
+    $('mbStatus').textContent = '⏳ Preparando la pista…';
+    setTimeout(() => {
+      const dur = +$('mbDur').value;
+      const sim = simulate(map, balls.length, dur);
+      const rate = (sim.fin[0].f * DT) / dur;
+      let t = 0, last = performance.now(), shown = 0;
+      function frame(now) {
+        const step = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+        t += step * (shown ? Math.max(1, rate) * 1.5 : rate);
+        const f = Math.min(sim.frames.length - 1, Math.floor(t / DT)), fr = sim.frames[f];
+        let lead = -1, ly = -1e9;
+        for (let i = 0; i < balls.length; i++) {
+          const y = fr[i * 2 + 1];
+          if (y < map.finish && y > ly) { ly = y; lead = i; }
+        }
+        const target = Math.min(map.finish - VH * 0.75, (lead < 0 ? map.finish : ly) - VH * 0.55);
+        cam += (target - cam) * Math.min(1, step * 5);
+        draw(fr, f * DT, sim.frames[Math.max(0, f - 5)]);
+        const before = shown;
+        while (shown < sim.fin.length && sim.fin[shown].f <= f) order.push(balls[sim.fin[shown++].i]);
+        if (shown !== before) {
+          $('mbResults').innerHTML = order.map((n, k) =>
+            `<div class="history-item ${k < 3 ? 'tier' : 'match'}"><span><strong>${escapeHTML(n)}</strong></span><b>${medal(k + 1)} ${k + 1}º</b></div>`).join('');
+        }
+        $('mbStatus').innerHTML = shown
+          ? `🏁 Ganador: <strong>${escapeHTML(order[0])}</strong>`
+          : `⏱️ ${Math.max(0, Math.ceil(dur - t / rate))}s · Va primero: <strong>${escapeHTML(balls[lead] || '')}</strong>`;
+        if (shown < sim.fin.length) requestAnimationFrame(frame);
+        else {
+          lock(false);
+          $('modalCard').className = 'victory tier-modal';
+          $('winnerName').className = 'winner-name tier-box';
+          $('modalTitle').textContent = '🏁 ¡LLEGADA!';
+          $('winnerName').innerHTML = order.slice(0, 3).map((n, k) => `<div>${medal(k + 1)} <strong>${escapeHTML(n)}</strong></div>`).join('');
+          openModal('https://giphy.com/embed/OdOArbU8HKuWtuoBsf');
+        }
+      }
+      requestAnimationFrame(frame);
+    }, 50);
+  }
+
+  const title = () => {
+    if (getActiveMode() !== 'bolitas') return;
+    document.title = $('mainHeaderTitle').textContent = THEME_TITLES[currentTheme] + ' · Bolitas';
+  };
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab, .mode').forEach(e => e.classList.remove('active'));
+    tab.classList.add('active'); sec.classList.add('active');
+    title();
+    if (!running && !order.length) reset(false);
+  });
+  $('themeSelect').addEventListener('change', title);
+  $('mbGo').addEventListener('click', start);
+  $('mbMap').addEventListener('click', () => reset(true));
+  $('mbNames').addEventListener('input', () => reset(false));
+  $('mbDur').addEventListener('input', e => { $('mbDurTxt').textContent = e.target.value; reset(true); });
+  $('mbCopy').addEventListener('click', () => {
+    const btn = $('mbCopy');
+    if (!order.length) return flashButton(btn, '⚠️ No hay nada para copiar');
+    const head = state.raffleTitle.trim();
+    const text = (head ? head + '\n\n' : '') + order.map((n, k) => `${k + 1}º ${n}`).join('\n');
+    Promise.resolve().then(() => navigator.clipboard.writeText(text))
+      .then(() => flashButton(btn, '✅ ¡Copiado!'), () => flashButton(btn, '⚠️ No se pudo copiar'));
+  });
+
+  /* Atajos propios: evita que las teclas de las ruletas actúen en este modo */
+  window.addEventListener('keydown', e => {
+    if (getActiveMode() !== 'bolitas' || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    e.stopPropagation();
+    if (e.code !== 'Space') return;
+    e.preventDefault();
+    if ($('victoryOverlay').classList.contains('show')) closeVictory();
+    else if (!e.repeat) start();
+  }, true);
+})();
+</script>
 </html>
