@@ -3403,4 +3403,34 @@ applyTheme("guti");
   }, true);
 })();
 </script>
+<!-- ===== MODO CENTRAL X RED SWASH: pegar justo antes de </html> ===== -->
+<style>
+[data-theme="cenred"] {
+  --theme-bg-gradient: radial-gradient(ellipse at 0% 0%, rgba(24,86,170,.55) 0%, transparent 55%), radial-gradient(ellipse at 100% 100%, rgba(214,40,45,.50) 0%, transparent 55%), radial-gradient(ellipse at 50% -10%, rgba(248,246,233,.22) 0%, transparent 45%), repeating-linear-gradient(135deg, rgba(248,246,233,.028) 0 2px, transparent 2px 18px), linear-gradient(115deg, #06142b 0%, #0a1a35 45%, #260a10 60%, #1c0609 100%);
+  --theme-header-border: #d62d32; --theme-title-color: #f8f6e9; --theme-subtitle-color: #ff6b6f;
+  --theme-tab-active-bg: linear-gradient(135deg, #1856aa 0 50%, #c4232b 50% 100%);
+  --theme-btn-primary-bg: linear-gradient(135deg, #1856aa 0%, #0d3468 45%, #c4232b 75%, #e0353b 100%);
+  --theme-wheel-stroke: #f8f6e9; --theme-wheel-slice-even: rgba(13,52,104,.76); --theme-wheel-slice-odd: rgba(196,35,43,.76);
+  --theme-wheel-text-even: #ffffff; --theme-wheel-text-odd: #ffffff; --theme-wheel-palette: ; --theme-wheel-text-stroke: rgba(0,0,0,.85); --theme-wheel-empty: rgba(9,22,46,.85);
+  --azul: #dbe8ff; --rojo: #ff6b6f; --celeste-claro: rgba(24,86,170,.20);
+  --hb: #d62d32; --acc: #2f74d0; --g: 47,116,208; --hdr: linear-gradient(90deg, rgba(8,30,64,.98), rgba(10,18,36,.97) 50%, rgba(64,10,16,.98));
+  --pnl: rgba(10,22,44,.90); --vbg: #0a1630; --fld: #0d1d3a; --fl: #2a4a7c; --lab: #b9cdf0; --sf: #f8f6e9;
+  --wc: #f8f6e9; --ring: #f8f6e9; --bad: #ff8a8e; --dot: #c4232b; --lk: #ff8a8e; --emo: "👑 "; --lpos: 50% 45%; --bgc: #06142b;
+  --wbg: url("cenred.jpeg") center / 135% auto no-repeat;
+}
+[data-theme="cenred"] .card, [data-theme="cenred"] .history, [data-theme="cenred"] .live-clock-card {
+  border-top: 3px solid #2f74d0; border-bottom: 3px solid #d62d32;
+}
+[data-theme="cenred"] canvas { box-shadow: 0 0 0 4px #f8f6e9, -14px 0 40px rgba(47,116,208,.75), 14px 0 40px rgba(214,45,50,.75); }
+[data-theme="cenred"] .logo-title img { background: #f8f6e9; }
+</style>
+<script>
+(function () {
+  THEME_TITLES.cenred = "Ruleta de Central x Red Swash";
+  THEME_LOGOS.cenred = "cenred.jpeg";
+  const select = document.getElementById("themeSelect");
+  const option = new Option("🔵🔴 Modo Central x Red Swash", "cenred");
+  select.insertBefore(option, select.querySelector('option[value="neutro"]'));
+})();
+</script>
 </html>
