@@ -3433,4 +3433,109 @@ applyTheme("guti");
   select.insertBefore(option, select.querySelector('option[value="neutro"]'));
 })();
 </script>
+<!-- ===== RULETA PARA 300 PARTICIPANTES: pegar justo antes de </html> ===== -->
+<script>
+(function () {
+  const MAX = 300;
+
+  drawWheelCanvas = function (canvasId, active, items) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const n = active.length, scale = n > 100 ? 2 : 1;
+    canvas.width = canvas.height = 900 * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const center = 450, radius = n > 100 ? 435 : 410, c = getThemeColors();
+    const circle = (width) => {
+      ctx.beginPath();
+      ctx.arc(center, center, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = c.stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    };
+
+    if (!n) {
+      ctx.beginPath();
+      ctx.arc(center, center, radius, 0, Math.PI * 2);
+      ctx.fillStyle = c.empty;
+      ctx.fill();
+      circle(10);
+      return;
+    }
+
+    const slice = Math.PI * 2 / n;
+    const names = new Map(items.map(p => [p.id, p.text]));
+    const size = Math.max(7, Math.min(36, 750 / n));
+    const maxWidth = n > 100 ? radius * 0.45 : radius - 60;
+
+    active.forEach((id, i) => {
+      const start = -Math.PI / 2 + i * slice;
+      const even = i % 2 === 0;
+      let fill = even ? c.even : c.odd, color = even ? c.textEven : c.textOdd;
+      if (c.palette.length) {
+        let k = i % c.palette.length;
+        if (i === n - 1 && n > 1 && k === 0) k = 1;
+        fill = c.palette[k];
+        color = "#ffffff";
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(center, center);
+      ctx.arc(center, center, radius, start, start + slice);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = c.stroke;
+      ctx.lineWidth = n > 150 ? 0.4 : n > 80 ? 1 : 3;
+      ctx.stroke();
+
+      let text = names.get(id) || "", fs = size;
+      ctx.save();
+      ctx.translate(center, center);
+      ctx.rotate(start + slice / 2);
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.font = `800 ${fs}px sans-serif`;
+      while (fs > 7 && ctx.measureText(text).width > maxWidth) ctx.font = `800 ${--fs}px sans-serif`;
+      if (ctx.measureText(text).width > maxWidth) {
+        while (text.length > 1 && ctx.measureText(text + "…").width > maxWidth) text = text.slice(0, -1);
+        text += "…";
+      }
+      if (c.textStroke) {
+        ctx.lineJoin = "round";
+        ctx.lineWidth = Math.max(1.5, fs / 6);
+        ctx.strokeStyle = c.textStroke;
+        ctx.strokeText(text, radius - 8, 0);
+      }
+      ctx.fillStyle = color;
+      ctx.fillText(text, radius - 8, 0);
+      ctx.restore();
+    });
+
+    circle(n > 100 ? 5 : 9);
+  };
+
+  updateTierConfig = function (mode) {
+    const input = document.getElementById(mode + "TierCount");
+    const val = Math.min(MAX, Math.max(1, parseInt(input.value) || 1));
+    input.value = val;
+    state[mode].maxTiers = val;
+    if (mode === "first") {
+      state.first.tierOrder = document.getElementById("firstTierOrder").value;
+      state.first.currentTierStep = 1;
+      updateRouletteUI("first");
+    }
+  };
+
+  ["firstTierCount", "lastTierCount"].forEach(id => {
+    const input = document.getElementById(id);
+    input.max = MAX;
+    input.previousElementSibling.textContent = "Cant. Tiers (1-" + MAX + "):";
+  });
+
+  document.querySelectorAll("select[id$='WheelSize']").forEach(s => s.add(new Option("Enorme (300)", "900px")));
+
+  redrawAll();
+})();
+</script>
 </html>
