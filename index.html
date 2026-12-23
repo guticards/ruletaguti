@@ -364,14 +364,16 @@ footer.footer-credits { background: rgba(255,255,255,.95); border-top: 2px solid
   --theme-header-border: #f5c542; --theme-title-color: #ffffff; --theme-subtitle-color: #5cc8ff;
   --theme-tab-active-bg: linear-gradient(135deg, #2aa8ff, #0a3d8f);
   --theme-btn-primary-bg: linear-gradient(135deg, #2aa8ff, #0b4fb3);
-  --theme-wheel-stroke: #f5c542; --theme-wheel-slice-even: #1f8fff; --theme-wheel-slice-odd: #050b18;
-  --theme-wheel-text-even: #ffffff; --theme-wheel-text-odd: #ffffff; --theme-wheel-palette: ; --theme-wheel-text-stroke: ; --theme-wheel-empty: #0a1830;
+  --theme-wheel-stroke: #f5c542; --theme-wheel-slice-even: rgba(31,143,255,.42); --theme-wheel-slice-odd: rgba(5,11,24,.40);
+  --theme-wheel-text-even: #ffffff; --theme-wheel-text-odd: #ffffff; --theme-wheel-palette: ; --theme-wheel-text-stroke: rgba(0,0,0,.85); --theme-wheel-empty: rgba(10,24,48,.35);
   --azul: #bfe6ff; --rojo: #ff6b7d; --celeste-claro: rgba(31,143,255,.16);
   --hb: #f5c542; --acc: #f5c542; --g: 31,143,255; --hdr: linear-gradient(180deg, rgba(4,12,28,.97), rgba(3,8,20,.95));
   --pnl: rgba(7,18,40,.88); --vbg: #07142b; --fld: #0a1830; --fl: #1e4a85; --lab: #8ccfff; --sf: #bfe6ff;
   --wc: #f5c542; --ring: #f5c542; --bad: #ff8a97; --dot: #f5c542; --lk: #5cc8ff; --emo: "👑 "; --lpos: 50% 50%; --bgc: #02050d;
   --wbg: url("dibuc.jpeg") center / cover no-repeat;
 }
+
+[data-theme="dibu"] .wheel-box::before { filter: blur(7px); }
 
 /* ---------- Modo Arca de Monzón (azul marino, dorado y gris tormenta) ---------- */
 [data-theme="arca"] {
