@@ -444,6 +444,12 @@ footer.footer-credits { background: rgba(255,255,255,.95); border-top: 2px solid
 #raceCanvas, #raceMini { display: block; width: 100%; border-radius: 0; box-shadow: none !important; cursor: default; will-change: auto; transform: none; }
 #raceMini { height: 30px; }
 #race .card { border-radius: 18px; }
+/* pista a todo el ancho arriba; controles y puestos abajo */
+#race .race-layout { display: flex; flex-direction: column; align-items: stretch; }
+#race .race-layout > div:not(.card) { display: contents; }
+#race .race-layout > div:not(.card) > .card { order: 1; }
+#race .race-layout > .card { order: 2; }
+#race .race-layout > div:not(.card) > .card + .card { order: 3; margin-top: 0 !important; }
 #race .card h2 { font-size: 18px; letter-spacing: .4px; }
 #raceGo { font-size: 17px; letter-spacing: 1px; padding: 14px; }
 #raceStatus { font-size: 14px; border-radius: 999px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent); }
@@ -918,6 +924,7 @@ footer.footer-credits { background: rgba(255,255,255,.95); border-top: 2px solid
             <div>
                 <div class="card">
                     <h2>🏁 Pista</h2>
+                    <label>Tamaño de la pista</label><select id="raceSize"><option value="0.55">Pequeño</option><option value="0.7">Normal</option><option value="0.85">Grande</option><option value="1" selected>Gigante</option></select>
                     <button class="btn primary spin-button" id="raceGo">🏁 ¡LARGAR!</button>
                     <div id="raceStatus" class="status"></div>
                     <div id="raceLive" class="race-live"></div>
@@ -2217,14 +2224,16 @@ applyTheme("guti");
   /* ---------- Geometría (pseudo-3D: carriles lejanos más finos) ---------- */
   function layout() {
     const n = R.horses.length;
-    const availH = Math.max(380, Math.min(900, Math.floor(window.innerHeight * 0.78)));
+    const availH = Math.max(240, Math.min(900, (window.innerHeight - document.querySelector('header').offsetHeight - 50) * $('raceSize').value));
+    R.lw = $('raceScroll').clientWidth || 0;
+    const vw = R.lw || 800;
     const grass = 30;
-    let base = clamp(Math.floor(560 / n), 19, 80);
+    let base = clamp(Math.floor(560 / n), 19, Math.max(19, Math.min(80, vw * 0.14)));
     let sky = Math.round(Math.max(110, base * 1.9));
     const fitK = n > 1 ? 0.87 : 1; /* promedio del factor de altura por carril */
     if (sky + n * base * fitK + grass > availH) {
-      sky = 90;
-      base = Math.max(3, (availH - sky - grass) / (n * fitK));
+      sky = 70;
+      base = Math.max(1.8, (availH - sky - grass) / (n * fitK));
     }
     R.sky = sky;
     R.grass = grass;
@@ -2240,7 +2249,7 @@ applyTheme("guti");
   }
 
   function fit() {
-    const W = Math.max(300, $('raceScroll').clientWidth || 300);
+    const W = Math.max(150, $('raceScroll').clientWidth || 300);
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const cv = $('raceCanvas'), mv = $('raceMini');
     R.w = W;
@@ -2271,7 +2280,7 @@ applyTheme("guti");
       };
     });
     R.span = 40; R.cam = R.span * 0.3; R.leadI = -1; R.conf = []; R.parts = []; R.t = 0; R.gate = true; R.shake = 0; R.slow = 1;
-    layout();
+    layout(); frameAll(null);
     $('raceResults').innerHTML = emptyMsg('Todavía no hay resultados.');
     $('raceLive').innerHTML = '';
     $('raceStatus').innerHTML = `Listos <strong>${n}</strong> caballo${n > 1 ? 's' : ''} en los cajones. ¡Apretá LARGAR!`;
@@ -2514,10 +2523,31 @@ applyTheme("guti");
   }
 
   /* ---------- Escena ---------- */
-  const px = (wx, d) => R.w * 0.6 + (wx - R.cam) * (R.w / R.span) * (0.72 + 0.28 * d);
+  const px = (wx, d) => R.w * 0.6 + (wx - R.cam) * (R.w / R.span);
+
+  const horseSize = lh => Math.min(140, lh * 1.9, (R.lw || 800) * 0.18);
+
+  /* cámara: encuadra SIEMPRE a todos los caballos (del primero al último) */
+  function frameAll(dt) {
+    const W = R.lw || R.w;
+    const two = Math.min(...R.lh) < 12;
+    const left = Math.min(W * 0.62, W * (two ? 0.3 : 0.2) + 1.35 * horseSize(Math.max(...R.lh)));
+    const f = left / W;
+    let lo = Infinity, hi = -Infinity;
+    R.horses.forEach(h => { lo = Math.min(lo, h.xw); hi = Math.max(hi, h.xw); });
+    const need = (hi - lo) / (0.9 - f);
+    const tSpan = Math.max(dt === null ? 40 : R.minSpan, need);
+    R.span = dt === null ? tSpan : Math.max(need, R.span + (tSpan - R.span) * (1 - Math.exp(-dt * 3)));
+    let t = Math.max((0.6 - f) * R.span, hi - 0.3 * R.span);
+    t = Math.min(t, Math.max(100 - 0.2 * R.span, hi - 0.3 * R.span));
+    R.cam = dt === null ? t : R.cam + (t - R.cam) * (1 - Math.exp(-dt * 5));
+    R.cam = clamp(R.cam, hi - 0.3 * R.span, lo + (0.6 - f) * R.span);
+  }
 
   function draw() {
     if (!R.horses.length) return;
+    const cw = $('raceScroll').clientWidth;
+    if (cw && cw !== R.lw) { layout(); if (!R.running && !R.finished.length) frameAll(null); }
     fit();
     const c = R.ctx, W = R.w, n = R.horses.length, k = W / R.span, T0 = R.t || 0;
     const sc = $('raceScroll'), vy0 = sc.scrollTop - 160, vy1 = sc.scrollTop + sc.clientHeight + 160;
@@ -2583,7 +2613,7 @@ applyTheme("guti");
     for (let i = 0; i < n; i++) {
       const y0 = R.ly[i], lh = R.lh[i];
       if (y0 + lh < vy0 || y0 > vy1) continue;
-      const h = R.horses[i], d = R.d[i], kk = k * (0.72 + 0.28 * d);
+      const h = R.horses[i], d = R.d[i], kk = k;
       const wMin = R.cam - 0.6 * W / kk - 5, wMax = R.cam + 0.4 * W / kk + 5;
 
       for (let wx = Math.floor(wMin / 2) * 2; wx < wMax; wx += 2) {
@@ -2614,7 +2644,7 @@ applyTheme("guti");
         c.beginPath(); c.arc(px(p.wx, d), p.y, Math.max(0.5, p.r), 0, TAU); c.fill();
       });
 
-      const S = Math.min(140, lh * 1.9), gy = y0 + lh * 0.88, x = px(h.xw, d) - S * 0.74;
+      const S = horseSize(lh), gy = y0 + lh * 0.88, x = px(h.xw, d) - S * 0.74;
 
       /* cajón de partida */
       if (R.gate) {
@@ -2640,7 +2670,7 @@ applyTheme("guti");
 
     /* nombres de los carriles (todos visibles; 2 columnas alternadas si hay muchos) */
     const lhMin = Math.min(...R.lh);
-    const two = lhMin < 12, colW = two ? W * 0.2 : W * 0.34;
+    const two = lhMin < 12, colW = two ? W * 0.15 : W * 0.2;
     for (let i = 0; i < n; i++) {
       const y0 = R.ly[i], lh = R.lh[i];
       if (y0 + lh < vy0 || y0 > vy1) continue;
@@ -2719,7 +2749,7 @@ applyTheme("guti");
 
   function setLocked(locked) {
     R.running = locked;
-    ['raceGo', 'raceCount', 'raceNames', 'raceDur', 'raceNamesReset'].forEach(id => { $(id).disabled = locked; });
+    ['raceGo', 'raceCount', 'raceNames', 'raceDur', 'raceNamesReset', 'raceSize'].forEach(id => { $(id).disabled = locked; });
   }
 
   /* ---------- Simulación ---------- */
@@ -2727,6 +2757,7 @@ applyTheme("guti");
     if (R.running) return;
     buildTrack();
     setLocked(true);
+    document.querySelector('#race .race-wrap').scrollIntoView({ behavior: 'smooth', block: 'end' });
 
     const D = parseInt($('raceDur').value) || 60;
     const n = R.horses.length;
@@ -2736,7 +2767,7 @@ applyTheme("guti");
       h.style = styles[Math.floor(Math.random() * styles.length)];
       h.tire = 0.5 + Math.random();
       h.vol = 0.85 + Math.random() * 0.9;                 /* volatilidad propia */
-      h.kick = (Math.random() - 0.45) * 0.5;              /* remate final (puede ser negativo) */
+      h.kick = (Math.random() - 0.5) * 0.9;                /* remate final (puede ser negativo) */
       h.rt = 0.05 + Math.random() * 0.35;
       h.o = 0; h.ev = null; h.sp = 0;
       /* ciclos de forma: cada caballo sube y baja de ritmo en momentos distintos */
@@ -2784,8 +2815,8 @@ applyTheme("guti");
       ord.forEach((h, q) => { h.rk = q; });
 
       R.horses.forEach(h => {
-        const lane = h.i, lh = R.lh[lane], S = Math.min(140, lh * 1.9);
-        const kk = (R.w / R.span) * (0.72 + 0.28 * R.d[lane]);
+        const lane = h.i, lh = R.lh[lane], S = horseSize(lh);
+        const kk = R.w / R.span;
         if (!h.done) {
           if (!go) { h.amp = 0.06; h.gp += dt * 0.5; }
           else {
@@ -2799,11 +2830,11 @@ applyTheme("guti");
               const fat = 1 - 0.04 * ss(0.55, 1, p) * h.tire;
               /* ruido de forma rápido + ciclos propios: cambian el orden todo el tiempo */
               const tht = clamp(60 / D, 0.3, 4);
-              h.o += -h.o * tht * dt + 0.22 * h.vol * Math.sqrt(2 * tht * dt) * gauss();
-              h.o = clamp(h.o, -0.6, 0.6);
+              h.o += -h.o * tht * dt + 0.4 * h.vol * Math.sqrt(2 * tht * dt) * gauss();
+              h.o = clamp(h.o, -0.8, 0.8);
               const cyc = (0.15 * Math.sin(h.w1 * ts + h.p1) + 0.1 * Math.sin(h.w2 * ts + h.p2)) * h.vol;
               /* eventos: tropiezos, arremetidas, segundo aire y flaqueos */
-              if (!h.ev && h.pos > 5 && h.pos < 96 && Math.random() < (6 / D) * dt) {
+              if (!h.ev && h.pos > 5 && h.pos < 96 && Math.random() < (10 / D) * dt) {
                 const r = Math.random(), top = h.rk < 6 || n <= 8;
                 if (r < 0.2) { h.ev = { k: 'tr', e: 0, d: 0.9 * ek, a: 0 }; if (top) say(`⚠️ ¡<strong>${escapeHTML(h.name)}</strong> tropieza!`, 1.6); }
                 else if (r < 0.62) { h.ev = { k: 'su', e: 0, d: (1.4 + Math.random() * 1.4) * ek, a: 0.4 + Math.random() * 0.25 }; if (top) say(`💨 ¡<strong>${escapeHTML(h.name)}</strong> arremete!`, 1.6); }
@@ -2821,8 +2852,8 @@ applyTheme("guti");
               /* rebufo (el de atrás aprovecha), viento en contra al puntero y reagrupe */
               const ah = ord[h.rk - 1]; let sl = 0;
               if (ah) { const gap = ah.pos - h.pos; if (gap > 0.3 && gap < 5) sl = 0.06; }
-              const wind = h.rk === 0 ? 0.975 : 1;
-              const rb = clamp((avg - h.pos) * 0.012, -0.09, 0.16);
+              const wind = h.rk === 0 ? 0.93 : 1;
+              const rb = clamp((avg - h.pos) * 0.03, -0.18, 0.3);
               const base = Math.max(0.25, h.ab * st * fat * (1 + h.o + cyc) * evf * (1 + sl) * wind * (1 + rb) * (1 + h.kick * ss(0.85, 1, p)));
               const tgt = base * (1 - Math.exp(-ts / 0.8));
               h.sp += (tgt - h.sp) * (1 - Math.exp(-dt * 6));
@@ -2858,12 +2889,7 @@ applyTheme("guti");
         maxPos = Math.max(maxPos, h.pos); minPos = Math.min(minPos, h.pos);
       });
 
-      /* cámara: sigue al puntero, se abre si el pelotón se estira */
-      const tSpan = Math.min(100, Math.max(R.minSpan, (maxPos - minPos) / 0.5));
-      R.span += (tSpan - R.span) * (1 - Math.exp(-dt * 3));
-      let tcam = Math.max(R.span * 0.3, maxPos);
-      tcam = Math.min(tcam, 100 - R.span * 0.2);
-      R.cam += (tcam - R.cam) * (1 - Math.exp(-dt * 5));
+      frameAll(dt);
 
       const lead = R.finished.length ? R.finished[0] : ord[0];
       R.leadI = lead.i;
@@ -2918,6 +2944,12 @@ applyTheme("guti");
   });
   $('raceNamesReset').addEventListener('click', () => { $('raceNames').value = ''; setCount($('raceCount').value); });
   $('raceGo').addEventListener('click', startRace);
+  $('raceSize').addEventListener('change', () => {
+    const wrap = document.querySelector('#race .race-wrap');
+    wrap.style.width = $('raceSize').value * 100 + '%';
+    wrap.style.marginLeft = wrap.style.marginRight = 'auto';
+    layout(); if (!R.finished.length) frameAll(null); draw();
+  });
   $('raceScroll').addEventListener('scroll', () => { if (!R.running && getActiveMode() === 'race') draw(); });
   $('raceCopy').addEventListener('click', async () => {
     const btn = $('raceCopy');
@@ -3543,7 +3575,8 @@ applyTheme("guti");
 <!-- ===== CARRERA DE TORTUGAS: pegar justo antes de </html> ===== -->
 <script>
 (function () {
-  const $ = id => document.getElementById(id), TAU = Math.PI * 2, W = 900, X0 = 120, X1 = 820, TOP = 90;
+  const $ = id => document.getElementById(id), TAU = Math.PI * 2, X0 = 120, TOP = 90;
+  let W = 900; /* largo de la pista: se adapta a la pantalla */
   const rnd = (a, b) => a + Math.random() * (b - a);
 
   const tab = document.createElement('button');
@@ -3564,12 +3597,15 @@ applyTheme("guti");
       <div class="actions" id="tMaps" style="margin:0 0 8px">
         <button class="btn soft" data-map="playa">🏖️ Playa</button><button class="btn soft" data-map="mar">🐠 Fondo del mar</button><button class="btn primary" data-map="azar">🎲 Al azar</button>
       </div>
+      <label>Tamaño de la pista</label><select id="tSize"><option value="0.55">Pequeño</option><option value="0.7">Normal</option><option value="0.85">Grande</option><option value="1" selected>Gigante</option></select>
       <button class="btn primary spin-button" id="tGo">🐢 ¡LARGAR!</button>
       <div id="tStatus" class="status"></div>
       <canvas id="tCanvas" style="height:auto;border-radius:14px;cursor:default"></canvas>
     </div></div>`;
   document.querySelector('main').appendChild(sec);
 
+  sec.querySelector('.race-layout').style.gridTemplateColumns = '1fr';
+  sec.querySelectorAll('.race-layout > .card')[1].style.order = '-1';
   const mapBtns = [...sec.querySelectorAll('#tMaps button')], cv = $('tCanvas'), c = cv.getContext('2d');
   let mapa = 'azar', slow = 1, winAt = null, LEN = 2400, z = LEN, shift = 0, scroll = 0, list = [], fin = [], running = false, sea = false, lh = 80, H = 600, T = 0;
 
@@ -3600,30 +3636,30 @@ applyTheme("guti");
 
   function beach() {
     c.fillStyle = grad(0, 60, '#3b2a5e', '#d9607a', '#ffc37a'); c.fillRect(0, 0, W, 60);
-    circ(640, 56, 28, '#ffe9a8');
+    circ(W * 0.71, 56, 28, '#ffe9a8');
     c.fillStyle = grad(55, 88, '#2b5d7e', '#4fa3a5'); c.fillRect(0, 56, W, 34);
-    for (let i = 0; i < 30; i++) { c.fillStyle = '#ffe9a866'; c.fillRect(640 + Math.sin(i * 7 + T * 2) * (10 + i), 60 + i % 8 * 3, 14, 1.5); }
+    for (let i = 0; i < 30; i++) { c.fillStyle = '#ffe9a866'; c.fillRect(W * 0.71 + Math.sin(i * 7 + T * 2) * (10 + i), 60 + i % 8 * 3, 14, 1.5); }
     c.fillStyle = grad(80, H, '#a9825a', '#e6c690', '#d2a96e'); c.fillRect(0, 84, W, H);
     let f = 'M-90 84'; for (let x = -(scroll % 45) - 45; x <= W; x += 45) f += ` L${x} 84 Q${x + 22} ${92 + Math.sin(T * 2 + x) * 5} ${x + 45} 84`;
     path(f, 0, '#fff8e8', 4);
-    for (let i = 0; i < 700; i++) circ(wrap(i * 97.3 % (W + 200), 1), TOP + (i * 53.7) % (H - TOP), i % 9 ? 0.8 : 1.8, i % 2 ? '#8a653f88' : '#fff0c899');
-    for (let y = TOP + lh; y < H - 30; y += lh) path(`M${-(((scroll % 450) + 450) % 450)} ${y} q112 -7 225 0 t225 0 t225 0 t225 0 t225 0 t225 0`, 0, '#8a653f44', 3);
-    for (let i = 0; i < 9; i++) at(wrap(70 + i * 120, 1), H - 22 + (i % 3) * 6, 1, () => { path('M0 8 C-14 0 -10 -10 0 -10 C10 -10 14 0 0 8Z', i % 2 ? '#f3d9c4' : '#d98e7a'); path('M0 8 L-6 -7 M0 8 L0 -9 M0 8 L6 -7', 0, '#0003', 1); });
-    for (let i = 0; i < 6; i++) palm(wrap(45 + i * 185, 0.35), 52 + i % 3 * 7, 1 - i % 3 * 0.2);
+    for (let i = 0; i < 1400; i++) circ(wrap(i * 97.3 % (W + 200), 1), TOP + (i * 53.7) % (H - TOP), i % 9 ? 0.8 : 1.8, i % 2 ? '#8a653f88' : '#fff0c899');
+    for (let y = TOP + lh; y < H - 30; y += lh) path(`M${-(((scroll % 450) + 450) % 450)} ${y} q112 -7 225 0 t225 0 t225 0 t225 0 t225 0 t225 0 t225 0 t225 0 t225 0 t225 0 t225 0`, 0, '#8a653f44', 3);
+    for (let i = 0; i < 16; i++) at(wrap(70 + i * 120, 1), H - 22 + (i % 3) * 6, 1, () => { path('M0 8 C-14 0 -10 -10 0 -10 C10 -10 14 0 0 8Z', i % 2 ? '#f3d9c4' : '#d98e7a'); path('M0 8 L-6 -7 M0 8 L0 -9 M0 8 L6 -7', 0, '#0003', 1); });
+    for (let i = 0; i < 11; i++) palm(wrap(45 + i * 185, 0.35), 52 + i % 3 * 7, 1 - i % 3 * 0.2);
     crab(W - (T * 30) % (W + 60), H - 12);
   }
 
   function ocean() {
     c.fillStyle = grad(0, H, '#2aa3b5', '#0d4f72', '#061a33'); c.fillRect(0, 0, W, H);
-    for (let i = 0; i < 6; i++) { const x = i * 170 + Math.sin(T * 0.6 + i) * 30; path(`M${x} 0 L${x + 45} 0 L${x - 80} ${H} L${x - 180} ${H}Z`, '#c9fff00d'); }
-    let r = `M0 ${H}`; for (let q = 0, o = scroll * 0.3; q < 18; q++) r += ` L${q * 60 - ((o % 60) + 60) % 60} ${H - 40 - ((q + Math.floor(o / 60)) * 53 % 55)}`; path(r + ` L${W} ${H}Z`, '#06263d');
+    for (let i = 0; i < 11; i++) { const x = i * 170 + Math.sin(T * 0.6 + i) * 30; path(`M${x} 0 L${x + 45} 0 L${x - 80} ${H} L${x - 180} ${H}Z`, '#c9fff00d'); }
+    let r = `M0 ${H}`; for (let q = 0, o = scroll * 0.3; q < 33; q++) r += ` L${q * 60 - ((o % 60) + 60) % 60} ${H - 40 - ((q + Math.floor(o / 60)) * 53 % 55)}`; path(r + ` L${W} ${H}Z`, '#06263d');
     at(wrap(690, 0.6), H - 52, 1.1, () => path('M0 -30 V30 M-12 -18 H12 M-24 10 Q-20 34 0 32 Q20 34 24 10 M-5 -35 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0', 0, '#5d7480', 5));
-    for (let i = 0; i < 16; i++) { const x = wrap(i * 68, 1), h = 35 + i * 29 % 60, w = Math.sin(T * 1.5 + i) * 12;
+    for (let i = 0; i < 30; i++) { const x = wrap(i * 68, 1), h = 35 + i * 29 % 60, w = Math.sin(T * 1.5 + i) * 12;
       if (i % 4 === 2) path(`M${x} ${H} v-22 m0 8 q-14 -6 -13 -24 m13 14 q15 -8 14 -28 m-14 14 v-28`, 0, ['#d9667b', '#e59a52'][i % 8 > 3 ? 1 : 0], 6);
       else path(`M${x} ${H} q${-w} ${-h / 2} ${w} ${-h}`, 0, i % 2 ? '#2e7d5b' : '#57995c', 7); }
     for (let i = 0; i < 18; i++) at(W + 60 - (T * 55 + scroll * 0.5 + i % 6 * 22 + Math.floor(i / 6) * 370) % (W + 200), 25 + Math.floor(i / 6) * 190 + i % 3 * 14, 1,
       () => path('M-9 0 Q0 -7 9 0 Q0 7 -9 0 M8 0 L16 -6 V6Z', '#9fd8d855'));
-    at(820, 45 + Math.sin(T) * 14, 1, () => { path('M-20 0 C-20 -28 20 -28 20 0Z', '#e7a6e877'); for (let i = -2; i < 3; i++) path(`M${i * 7} 0 q${Math.sin(T * 3 + i) * 9} 14 0 30`, 0, '#e7a6e877'); });
+    at(W - 80, 45 + Math.sin(T) * 14, 1, () => { path('M-20 0 C-20 -28 20 -28 20 0Z', '#e7a6e877'); for (let i = -2; i < 3; i++) path(`M${i * 7} 0 q${Math.sin(T * 3 + i) * 9} 14 0 30`, 0, '#e7a6e877'); });
     for (let i = 0; i < 45; i++) { c.beginPath(); c.arc(wrap(i * 137 % (W + 200), 0.7) + Math.sin(T + i) * 6, H - (i * 71 + T * 40) % H, 1.5 + i % 4, 0, TAU); c.strokeStyle = '#d5fbff66'; c.lineWidth = 1; c.stroke(); }
   }
 
@@ -3729,7 +3765,7 @@ applyTheme("guti");
       circ(-5, who === 12 || who > 14 ? -20 : -4, 10, '#f4efe2'); c.font = '900 12px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#1b1b22'; c.fillText(i + 1, -5, who === 12 || who > 14 ? -19.5 : -3.5);
       if (t.hide) { c.font = 'italic 900 16px Georgia, serif'; c.fillStyle = '#fff'; c.fillText('zzz', 30, -30 + Math.sin(T * 4) * 4); }
     });
-    const fs = Math.max(10, 13 * s), ny = TOP + lh * i + lh * 0.5;
+    const fs = Math.max(Math.min(10, Math.max(7, lh * 0.95)), 13 * s), ny = TOP + lh * i + lh * 0.5;
     c.font = `800 ${fs}px sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle';
     const nw = Math.min(c.measureText(t.name).width, X0 - 52 * s);
     c.fillStyle = '#10131acc'; c.fillRect(2, ny - fs * 0.8, nw + 10, fs * 1.6);
@@ -3740,7 +3776,8 @@ applyTheme("guti");
   function draw() {
     const lead = Math.min(1, Math.max(0, ...list.map(t => t.p)));
     const low = Math.min(lead, ...list.filter(t => !t.done).map(t => t.p));
-    z += (Math.min(LEN, 460 / Math.max(lead - low, 1e-4)) - z) * 0.05;
+    const tz = Math.min(LEN, W * 0.5 / Math.max(lead - low, 1e-4));
+    z = tz < z ? tz : z + (tz - z) * 0.05; /* se aleja al instante para no perder a nadie */
     if (fin.length && winAt === null) winAt = T;
     /* largan a la izquierda; después la cámara lleva al pelotón por el medio */
     shift = scroll = Math.max(0, (lead + low) / 2 * z - (W / 2 - X0));
@@ -3761,8 +3798,12 @@ applyTheme("guti");
   function build() {
     if (running) return;
     const names = $('tNames').value.split('\n').map(s => s.trim()).filter(Boolean).slice(0, 100);
-    lh = Math.max(24, Math.min(90, 560 / (names.length || 1)));
-    H = Math.round(TOP + lh * Math.max(4, names.length) + 40);
+    const cssW = cv.clientWidth || W, rows = Math.max(4, names.length);
+    const cssH = Math.max(230, window.innerHeight - document.querySelector('header').offsetHeight - 20) * $('tSize').value;
+    const natural = Math.min(90, Math.max(24, 560 / (names.length || 1)));
+    W = Math.round(Math.max(900, Math.min(1800, (TOP + natural * rows + 40) * cssW / cssH)));
+    lh = Math.min(natural, (cssH * W / cssW - TOP - 40) / rows);
+    H = Math.round(TOP + lh * rows + 40);
     cv.width = W; cv.height = H;
     sea = mapa === 'mar' || (mapa === 'azar' && Math.random() < 0.5);
     list = names.map((name, i) => ({ name, hue: (i * 137.5) % 360, p: 0, step: rnd(0, TAU), sp: 1, goal: 1, until: 0, hide: false, boost: false, done: false }));
@@ -3770,7 +3811,7 @@ applyTheme("guti");
     $('tStatus').textContent = names.length + ' tortugas en la largada.';
   }
 
-  function lock(v) { running = v; ['tGo', 'tDur', 'tNames'].forEach(id => $(id).disabled = v); mapBtns.forEach(b => b.disabled = v); }
+  function lock(v) { running = v; ['tGo', 'tDur', 'tNames', 'tSize'].forEach(id => $(id).disabled = v); mapBtns.forEach(b => b.disabled = v); }
 
   function start() {
     if (running) return;
@@ -3778,6 +3819,7 @@ applyTheme("guti");
     if (!list.length) return;
     const D = Math.max(5, Math.min(180, parseInt($('tDur').value) || 20));
     lock(true);
+    cv.scrollIntoView({ behavior: 'smooth', block: 'end' });
     LEN = Math.max(2800, D * 130); z = LEN;
     let last = performance.now(), endAt = null;
     (function frame(now) {
@@ -3833,6 +3875,12 @@ applyTheme("guti");
   $('themeSelect').addEventListener('change', title);
   $('tGo').addEventListener('click', start);
   $('tNames').addEventListener('input', build);
+  $('tSize').addEventListener('change', () => {
+    cv.style.width = $('tSize').value * 100 + '%';
+    cv.style.margin = '0 auto'; cv.style.display = 'block';
+    if (!fin.length) build(); /* con resultados a la vista, solo se escala */
+  });
+  window.addEventListener('resize', () => { if (getActiveMode() === 'tortugas' && !fin.length) build(); });
   mapBtns.forEach(b => b.addEventListener('click', () => {
     mapa = b.dataset.map;
     mapBtns.forEach(o => o.className = 'btn ' + (o === b ? 'primary' : 'soft'));
