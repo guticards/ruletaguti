@@ -1903,25 +1903,12 @@ function buildListText(mode) {
         if (eliminated.length === 0) return null;
 
         const winnerId = state.last.active.length === 1 ? state.last.active[0] : null;
+        const N = state.participants.length;
+        const mk = r => r <= 3 ? medal(r) : "🔹";
 
-        if (state.last.tierEnabled) {
-            const tiers = eliminated.filter(e => e.tierRank).map(e => ({ id: e.id, rank: e.tierRank }));
-            if (winnerId !== null) tiers.push({ id: winnerId, rank: 1 });
-            tiers.sort((a, b) => a.rank - b.rank)
-                 .forEach(t => lines.push(`${medal(t.rank)} Tier ${t.rank}: ${plainName(t.id)}`));
-
-            const rest = eliminated.filter(e => !e.tierRank);
-            if (rest.length) {
-                lines.push("", "Eliminados:");
-                rest.forEach(e => lines.push(`❌ ${plainName(e.id)}`));
-            }
-        } else {
-            const N = state.participants.length;
-            const mk = r => r <= 3 ? medal(r) : "🔹";
-            if (winnerId !== null) lines.push(`🥇 1º puesto: ${plainName(winnerId)}`);
-            eliminated.map((e, j) => ({ id: e.id, r: N - j })).reverse()
-                .forEach(x => lines.push(`${mk(x.r)} ${x.r}º puesto: ${plainName(x.id)}`));
-        }
+        if (winnerId !== null) lines.push(`🥇 1º puesto: ${plainName(winnerId)}`);
+        eliminated.map((e, j) => ({ id: e.id, r: N - j })).reverse()
+            .forEach(x => lines.push(`${mk(x.r)} ${x.r}º puesto: ${plainName(x.id)}`));
     } else {
         const history = state.break.history;
         if (history.length === 0) return null;
@@ -3902,7 +3889,7 @@ applyTheme("guti");
   }, true);
 })();
 </script>
-<!-- ===== MODO NICO: pegar justo antes de </html> ===== -->
+<!-- ===== MODO NICO> ===== -->
 <style>
 [data-theme="nico"] {
   --theme-bg-gradient: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' fill='none' stroke='%23ffd21f' stroke-opacity='.16' stroke-width='2'%3E%3Cpath d='M30 12L46 40H14ZM30 50L14 22H46ZM90 72L106 100H74ZM90 110L74 82H106Z'/%3E%3C/svg%3E"), radial-gradient(ellipse at 50% -10%, rgba(255,210,31,.50) 0%, rgba(255,210,31,.14) 35%, transparent 62%), radial-gradient(circle at 95% 92%, rgba(30,91,214,.40) 0%, transparent 42%), radial-gradient(circle at 4% 65%, rgba(30,91,214,.28) 0%, transparent 36%), repeating-linear-gradient(135deg, rgba(255,210,31,.035) 0 2px, transparent 2px 18px), linear-gradient(165deg, #030a1f 0%, #0a1d4d 55%, #030a1f 100%);
@@ -4017,7 +4004,7 @@ applyTheme("guti");
     const box = document.getElementById("winnerName");
     const fuertes = box.querySelectorAll("strong");
     /* en Break el ganador es el participante (último); en podios, el primero */
-    const esBreak = box.textContent.includes("Participante:");s
+    const esBreak = box.textContent.includes("Participante:");
     const nombre = fuertes.length ? fuertes[esBreak ? fuertes.length - 1 : 0].textContent : box.textContent.trim();
     const tier = document.getElementById("modalTitle").textContent.match(/TIER (\d+)/);
     let frase = tier && tier[1] !== "1" ? `¡Mazal tov! El Tier ${tier[1]} es para`
