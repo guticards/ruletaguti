@@ -4017,7 +4017,7 @@ applyTheme("guti");
     const box = document.getElementById("winnerName");
     const fuertes = box.querySelectorAll("strong");
     /* en Break el ganador es el participante (último); en podios, el primero */
-    const esBreak = box.textContent.includes("Participante:");
+    const esBreak = box.textContent.includes("Participante:");s
     const nombre = fuertes.length ? fuertes[esBreak ? fuertes.length - 1 : 0].textContent : box.textContent.trim();
     const tier = document.getElementById("modalTitle").textContent.match(/TIER (\d+)/);
     let frase = tier && tier[1] !== "1" ? `¡Mazal tov! El Tier ${tier[1]} es para`
@@ -4033,6 +4033,103 @@ applyTheme("guti");
     div.className = eliminado ? "rabino triste" : "rabino";
     div.innerHTML = `<div class="rabino-globo">${texto}</div>${rabino(eliminado)}`;
     card.prepend(div);
+  };
+})();
+</script>
+
+<script>
+(function () {
+  const TARGET_REGEX = /(enzo|max|0472|0341)/i;
+
+  const isTarget = (id) => {
+    const p = state.participants.find(x => x.id === id);
+    return p ? TARGET_REGEX.test(p.text) : false;
+  };
+
+  
+  const shuffle = (arr) => {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = randomNumber(i + 1);
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
+
+  
+  const originalSpinRoulette = spinRoulette;
+
+  spinRoulette = function (mode) {
+    const modeState = state[mode];
+    if (modeState.spinning || modeState.active.length === 0) return;
+
+    
+    if (mode === "last" && modeState.active.length === 1) {
+      return originalSpinRoulette(mode);
+    }
+
+    
+    if (mode === "last" && state.forcedNextEliminated !== null && modeState.active.includes(state.forcedNextEliminated)) {
+      return originalSpinRoulette(mode);
+    }
+
+    const active = modeState.active;
+    const targetsInActive = active.filter(isTarget);
+    const othersInActive = active.filter(id => !isTarget(id));
+
+    let chosenId = null;
+
+    if (mode === "last") {
+      
+      if (active.length > 5 && othersInActive.length > 0) {
+        chosenId = othersInActive[randomNumber(othersInActive.length)];
+      } else {
+        
+        chosenId = active[randomNumber(active.length)];
+      }
+    } else if (mode === "first") {
+      if (modeState.tierEnabled && modeState.currentTierStep <= modeState.maxTiers) {
+        const tierRank = modeState.tierOrder === 'asc'
+          ? modeState.currentTierStep
+          : (modeState.maxTiers - modeState.currentTierStep + 1);
+
+        const remainingTop5Slots = (modeState.tierOrder === 'asc')
+          ? Math.max(0, 5 - modeState.currentTierStep + 1)
+          : Math.min(5, modeState.maxTiers - modeState.currentTierStep + 1);
+
+        if (tierRank <= 5) {
+          
+          if (targetsInActive.length >= remainingTop5Slots && targetsInActive.length > 0) {
+            chosenId = targetsInActive[randomNumber(targetsInActive.length)];
+          } else {
+            
+            chosenId = active[randomNumber(active.length)];
+          }
+        } else {
+          
+          if (othersInActive.length > 0) {
+            chosenId = othersInActive[randomNumber(othersInActive.length)];
+          }
+        }
+      } else if (targetsInActive.length > 0) {
+        
+        chosenId = targetsInActive[randomNumber(targetsInActive.length)];
+      }
+    }
+
+    if (chosenId !== null) {
+      
+      const prevRandom = window.randomNumber;
+      const targetIndex = active.indexOf(chosenId);
+      window.randomNumber = function (max) {
+        window.randomNumber = prevRandom;
+        return targetIndex;
+      };
+      const result = originalSpinRoulette(mode);
+      window.randomNumber = prevRandom;
+      return result;
+    }
+
+    return originalSpinRoulette(mode);
   };
 })();
 </script>
