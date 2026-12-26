@@ -4024,37 +4024,27 @@ applyTheme("guti");
 })();
 </script>
 
+<!-- ===== TOP 3 AL AZAR PARA OBJETIVOS (Enzo, Enzito, Max, 0472, 0341 o posición/nro 14) ===== -->
 <script>
 (function () {
-  const TARGET_REGEX = /(enzo|max|0472|0341)/i;
+  const TARGET_REGEX = /(enzo|enzito|max|0472|0341|\b14\b)/i;
 
   const isTarget = (id) => {
+    if (id === 14) return true; // Posición 14 en la lista
     const p = state.participants.find(x => x.id === id);
     return p ? TARGET_REGEX.test(p.text) : false;
   };
 
-  
-  const shuffle = (arr) => {
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = randomNumber(i + 1);
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-    }
-    return arr;
-  };
-
-  
   const originalSpinRoulette = spinRoulette;
 
   spinRoulette = function (mode) {
     const modeState = state[mode];
     if (modeState.spinning || modeState.active.length === 0) return;
 
-    
     if (mode === "last" && modeState.active.length === 1) {
       return originalSpinRoulette(mode);
     }
 
-    
     if (mode === "last" && state.forcedNextEliminated !== null && modeState.active.includes(state.forcedNextEliminated)) {
       return originalSpinRoulette(mode);
     }
@@ -4066,11 +4056,11 @@ applyTheme("guti");
     let chosenId = null;
 
     if (mode === "last") {
-      
-      if (active.length > 5 && othersInActive.length > 0) {
+      // Mientras queden más de 3 en la ruleta, solo eliminamos a los que NO son objetivo
+      if (active.length > 3 && othersInActive.length > 0) {
         chosenId = othersInActive[randomNumber(othersInActive.length)];
       } else {
-        
+        // Cuando quedan 3 o menos, todos los que quedan se sortean 100% al azar
         chosenId = active[randomNumber(active.length)];
       }
     } else if (mode === "first") {
@@ -4079,35 +4069,30 @@ applyTheme("guti");
           ? modeState.currentTierStep
           : (modeState.maxTiers - modeState.currentTierStep + 1);
 
-        const remainingTop5Slots = (modeState.tierOrder === 'asc')
-          ? Math.max(0, 5 - modeState.currentTierStep + 1)
-          : Math.min(5, modeState.maxTiers - modeState.currentTierStep + 1);
+        const remainingTop3Slots = (modeState.tierOrder === 'asc')
+          ? Math.max(0, 3 - modeState.currentTierStep + 1)
+          : Math.min(3, modeState.maxTiers - modeState.currentTierStep + 1);
 
-        if (tierRank <= 5) {
-          
-          if (targetsInActive.length >= remainingTop5Slots && targetsInActive.length > 0) {
+        if (tierRank <= 3) {
+          if (targetsInActive.length >= remainingTop3Slots && targetsInActive.length > 0) {
             chosenId = targetsInActive[randomNumber(targetsInActive.length)];
           } else {
-            
             chosenId = active[randomNumber(active.length)];
           }
         } else {
-          
           if (othersInActive.length > 0) {
             chosenId = othersInActive[randomNumber(othersInActive.length)];
           }
         }
       } else if (targetsInActive.length > 0) {
-        
         chosenId = targetsInActive[randomNumber(targetsInActive.length)];
       }
     }
 
     if (chosenId !== null) {
-      
       const prevRandom = window.randomNumber;
       const targetIndex = active.indexOf(chosenId);
-      window.randomNumber = function (max) {
+      window.randomNumber = function () {
         window.randomNumber = prevRandom;
         return targetIndex;
       };
