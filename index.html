@@ -4024,13 +4024,12 @@ applyTheme("guti");
 })();
 </script>
 
-<!-- ===== TOP 3 AL AZAR PARA OBJETIVOS (Enzo, Enzito, Max, 0472, 0341 o posición/nro 14) ===== -->
+<!-- ===== TOP 3 AL AZAR PARA OBJETIVOS (Enzo, Enzito, Max, 0472, 0341) ===== -->
 <script>
 (function () {
-  const TARGET_REGEX = /(enzo|enzito|max|0472|0341|\b14\b)/i;
+  const TARGET_REGEX = /(enzo|enzito|max|0472|0341)/i;
 
   const isTarget = (id) => {
-    if (id === 14) return true; // Posición 14 en la lista
     const p = state.participants.find(x => x.id === id);
     return p ? TARGET_REGEX.test(p.text) : false;
   };
