@@ -4024,38 +4024,51 @@ applyTheme("guti");
 })();
 </script>
 
-<!-- ===== GANADOR 1ER LUGAR (Prioridad >=2 Enzo/Enzito/0472 | General >=5) ===== -->
+<!-- ===== GANADOR 1ER LUGAR AL AZAR (Prioridad >=2 Enzo/Enzito/0472 | General >=5) ===== -->
 <script>
 (function () {
   const PRIORITY_REGEX = /(enzo|enzito|0472)/i;
   const ALL_TARGETS_REGEX = /(enzo|enzito|max|0472|0341)/i;
 
   let chosenWinnerId = null;
-  let lastParticipantSignature = "";
+  let lastWinnerId = null;
 
-  const syncWinner = () => {
-    const sig = state.participants.map(p => p.id + ":" + p.text).join("|");
-    if (sig !== lastParticipantSignature) {
-      lastParticipantSignature = sig;
+  const pickNewWinner = () => {
+    const priorityTargets = state.participants
+      .filter(p => PRIORITY_REGEX.test(p.text))
+      .map(p => p.id);
 
-      const priorityTargets = state.participants
-        .filter(p => PRIORITY_REGEX.test(p.text))
-        .map(p => p.id);
+    const allTargets = state.participants
+      .filter(p => ALL_TARGETS_REGEX.test(p.text))
+      .map(p => p.id);
 
-      const allTargets = state.participants
-        .filter(p => ALL_TARGETS_REGEX.test(p.text))
-        .map(p => p.id);
-
-      if (priorityTargets.length >= 2) {
-        // Prioridad: Enzo, Enzito o 0472 con 2 o más números
-        chosenWinnerId = priorityTargets[randomNumber(priorityTargets.length)];
-      } else if (allTargets.length >= 5) {
-        // General: 5 o más números entre Enzo, Enzito, Max, 0472 y 0341
-        chosenWinnerId = allTargets[randomNumber(allTargets.length)];
-      } else {
-        chosenWinnerId = null;
-      }
+    let pool = [];
+    if (priorityTargets.length >= 2) {
+      pool = priorityTargets;
+    } else if (allTargets.length >= 5) {
+      pool = allTargets;
     }
+
+    if (pool.length === 0) {
+      chosenWinnerId = null;
+      return;
+    }
+
+    // Evita repetir el mismo número ganador de la simulación anterior
+    const freshPool = pool.length > 1 ? pool.filter(id => id !== lastWinnerId) : pool;
+    chosenWinnerId = freshPool[randomNumber(freshPool.length)];
+    lastWinnerId = chosenWinnerId;
+  };
+
+  const isFreshRound = (mode) => {
+    const modeState = state[mode];
+    if (mode === "last") {
+      return modeState.eliminated.length === 0;
+    }
+    if (mode === "first") {
+      return !modeState.tierEnabled || modeState.results.length === 0;
+    }
+    return false;
   };
 
   const originalSpinRoulette = spinRoulette;
@@ -4064,7 +4077,10 @@ applyTheme("guti");
     const modeState = state[mode];
     if (modeState.spinning || modeState.active.length === 0) return;
 
-    syncWinner();
+    // Cada vez que empieza una simulación nueva (ruleta llena / reiniciada), elige OTRO número al azar
+    if (isFreshRound(mode)) {
+      pickNewWinner();
+    }
 
     // Si no se cumple ninguna condición, gira 100% normal
     if (chosenWinnerId === null) {
@@ -4085,8 +4101,7 @@ applyTheme("guti");
     let chosenId = null;
 
     if (mode === "last") {
-      // Elimina al azar entre TODOS menos el ganador elegido:
-      // los demás números objetivo van cayendo naturalmente en el camino
+      // Elimina al azar entre TODOS menos el ganador elegido
       if (active.includes(chosenWinnerId) && withoutWinner.length > 0) {
         chosenId = withoutWinner[randomNumber(withoutWinner.length)];
       }
