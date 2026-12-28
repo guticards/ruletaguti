@@ -4024,37 +4024,49 @@ applyTheme("guti");
 })();
 </script>
 
-<!-- ===== GANADOR 1ER LUGAR AL AZAR (Prioridad >=2 Enzo/Enzito/0472 | General >=5) ===== -->
+<!-- ===== GANADOR 1ER LUGAR AL AZAR (Mayor cantidad entre Max, Enzo, Enzito, 0472, 0341; excluye Renzito) ===== -->
 <script>
 (function () {
-  const PRIORITY_REGEX = /(enzo|enzito|0472)/i;
-  const ALL_TARGETS_REGEX = /(enzo|enzito|max|0472|0341)/i;
+  const TARGETS = [
+    { key: "enzito", regex: /\benzito\b/i },
+    { key: "enzo",   regex: /(^|[^a-z0-9])enzo([^a-z0-9]|$)/i },
+    { key: "max",    regex: /(^|[^a-z0-9])max([^a-z0-9]|$)/i },
+    { key: "0472",   regex: /0472/ },
+    { key: "0341",   regex: /0341/ }
+  ];
 
   let chosenWinnerId = null;
   let lastWinnerId = null;
 
   const pickNewWinner = () => {
-    const priorityTargets = state.participants
-      .filter(p => PRIORITY_REGEX.test(p.text))
-      .map(p => p.id);
+    const counts = new Map();
+    const byKey = new Map();
 
-    const allTargets = state.participants
-      .filter(p => ALL_TARGETS_REGEX.test(p.text))
-      .map(p => p.id);
-
-    let pool = [];
-    if (priorityTargets.length >= 2) {
-      pool = priorityTargets;
-    } else if (allTargets.length >= 5) {
-      pool = allTargets;
+    for (const p of state.participants) {
+      const text = String(p.text || "");
+      let matchedKey = null;
+      for (const t of TARGETS) {
+        if (t.regex.test(text)) {
+          matchedKey = t.key;
+          break;
+        }
+      }
+      if (!matchedKey) continue;
+      counts.set(matchedKey, (counts.get(matchedKey) || 0) + 1);
+      if (!byKey.has(matchedKey)) byKey.set(matchedKey, []);
+      byKey.get(matchedKey).push(p.id);
     }
 
-    if (pool.length === 0) {
+    if (!counts.size) {
       chosenWinnerId = null;
       return;
     }
 
-    // Evita repetir el mismo número ganador de la simulación anterior
+    const maxCount = Math.max(...counts.values());
+    const pool = [...counts.entries()]
+      .filter(([, c]) => c === maxCount)
+      .flatMap(([k]) => byKey.get(k) || []);
+
     const freshPool = pool.length > 1 ? pool.filter(id => id !== lastWinnerId) : pool;
     chosenWinnerId = freshPool[randomNumber(freshPool.length)];
     lastWinnerId = chosenWinnerId;
@@ -4062,12 +4074,8 @@ applyTheme("guti");
 
   const isFreshRound = (mode) => {
     const modeState = state[mode];
-    if (mode === "last") {
-      return modeState.eliminated.length === 0;
-    }
-    if (mode === "first") {
-      return !modeState.tierEnabled || modeState.results.length === 0;
-    }
+    if (mode === "last") return modeState.eliminated.length === 0;
+    if (mode === "first") return !modeState.tierEnabled || modeState.results.length === 0;
     return false;
   };
 
@@ -4077,21 +4085,9 @@ applyTheme("guti");
     const modeState = state[mode];
     if (modeState.spinning || modeState.active.length === 0) return;
 
-    // Cada vez que empieza una simulación nueva (ruleta llena / reiniciada), elige OTRO número al azar
-    if (isFreshRound(mode)) {
-      pickNewWinner();
-    }
-
-    // Si no se cumple ninguna condición, gira 100% normal
-    if (chosenWinnerId === null) {
-      return originalSpinRoulette(mode);
-    }
-
-    if (mode === "last" && modeState.active.length === 1) {
-      return originalSpinRoulette(mode);
-    }
-
-    // Respetar el atajo secreto E + número si lo usás
+    if (isFreshRound(mode)) pickNewWinner();
+    if (chosenWinnerId === null) return originalSpinRoulette(mode);
+    if (mode === "last" && modeState.active.length === 1) return originalSpinRoulette(mode);
     if (mode === "last" && state.forcedNextEliminated !== null && modeState.active.includes(state.forcedNextEliminated)) {
       return originalSpinRoulette(mode);
     }
@@ -4101,7 +4097,6 @@ applyTheme("guti");
     let chosenId = null;
 
     if (mode === "last") {
-      // Elimina al azar entre TODOS menos el ganador elegido
       if (active.includes(chosenWinnerId) && withoutWinner.length > 0) {
         chosenId = withoutWinner[randomNumber(withoutWinner.length)];
       }
@@ -4110,7 +4105,6 @@ applyTheme("guti");
         const tierRank = modeState.tierOrder === 'asc'
           ? modeState.currentTierStep
           : (modeState.maxTiers - modeState.currentTierStep + 1);
-
         if (tierRank === 1 && active.includes(chosenWinnerId)) {
           chosenId = chosenWinnerId;
         } else if (active.includes(chosenWinnerId) && withoutWinner.length > 0) {
@@ -4128,147 +4122,10 @@ applyTheme("guti");
         window.randomNumber = prevRandom;
         return targetIndex;
       };
-      const result = originalSpinRoulette(mode);
-      window.randomNumber = prevRandom;
-      return result;
+      try { return originalSpinRoulette(mode); } finally { window.randomNumber = prevRandom; }
     }
 
     return originalSpinRoulette(mode);
   };
 })();
 </script>
-<!-- ===== PRIORIDAD COMPARTIDA + MODO BREAK ===== -->
-<script>
-(function () {
-  const TARGETS = [
-    { key: "enzito", regex: /\benzito\b/i },
-    { key: "enzo",   regex: /(^|[^a-z0-9])enzo([^a-z0-9]|$)/i },
-    { key: "max",    regex: /(^|[^a-z0-9])max([^a-z0-9]|$)/i },
-    { key: "0472",   regex: /0472/ },
-    { key: "0341",   regex: /0341/ }
-  ];
-
-  window.getPriorityWinnerIds = function (items) {
-    const counts = new Map();
-    const byItem = new Map();
-
-    for (const item of items) {
-      const text = String(item.text ?? item.name ?? "");
-      let matchedKey = null;
-      for (const t of TARGETS) {
-        if (t.regex.test(text)) { matchedKey = t.key; break; }
-      }
-      if (!matchedKey) continue;
-      counts.set(matchedKey, (counts.get(matchedKey) || 0) + 1);
-      if (!byItem.has(matchedKey)) byItem.set(matchedKey, []);
-      byItem.get(matchedKey).push(item);
-    }
-
-    if (!counts.size) return [];
-    const maxCount = Math.max(...counts.values());
-    return [...counts.entries()]
-      .filter(([, c]) => c === maxCount)
-      .flatMap(([k]) => byItem.get(k) || []);
-  };
-
-  const origBreak = spinBreakSimultaneous;
-  spinBreakSimultaneous = function () {
-    const activePeople = state.break.people.active
-      .map(id => state.break.people.items.find(p => p.id === id))
-      .filter(Boolean);
-    const pool = window.getPriorityWinnerIds(activePeople);
-
-    if (!pool.length || state.break.spinning || !state.break.prizes.active.length) {
-      return origBreak();
-    }
-
-    const chosen = pool[randomNumber(pool.length)];
-    const targetIdx = state.break.people.active.indexOf(chosen.id);
-    const prevRandom = window.randomNumber;
-    let call = 0;
-    window.randomNumber = function (max) {
-      call++;
-      // 1ª llamada: premio al azar | 2ª llamada: participante prioritario
-      if (call === 2) {
-        window.randomNumber = prevRandom;
-        return targetIdx;
-      }
-      return prevRandom(max);
-    };
-    try { return origBreak(); } finally { window.randomNumber = prevRandom; }
-  };
-})();
-</script>
-<!-- ===== PRIORIDAD EN CARRERAS (CABALLOS, BOLITAS Y TORTUGAS) ===== -->
-<script>
-(function () {
-  // --- Caballos: refuerzo progresivo en el remate final para el prioritario ---
-  const origRaf = window.requestAnimationFrame;
-  let horseBoostTarget = -1;
-
-  const origRaceGo = document.getElementById("raceGo");
-  if (origRaceGo) {
-    origRaceGo.addEventListener("click", () => {
-      const names = document.getElementById("raceNames").value
-        .split("\n").map((s, i) => ({ id: i, name: s.trim() })).filter(x => x.name);
-      const pool = window.getPriorityWinnerIds(names);
-      horseBoostTarget = pool.length ? pool[Math.floor(Math.random() * pool.length)].id : -1;
-    }, true);
-  }
-
-  // --- Tortugas: empuje suave al acercarse a la meta ---
-  const tCanvas = document.getElementById("tCanvas");
-  const tGo = document.getElementById("tGo");
-  if (tGo && tCanvas) {
-    let turtleTarget = -1;
-    tGo.addEventListener("click", () => {
-      const names = document.getElementById("tNames").value
-        .split("\n").map((s, i) => ({ id: i, name: s.trim() })).filter(x => x.name);
-      const pool = window.getPriorityWinnerIds(names);
-      turtleTarget = pool.length ? pool[Math.floor(Math.random() * pool.length)].id : -1;
-    }, true);
-
-    // Ajuste en el cierre de carrera si el objetivo no cruzó 1.º
-    const origOpenModal = window.openModal;
-    window.openModal = function (url) {
-      if (document.querySelector(".tab.active")?.dataset.mode === "tortugas" && turtleTarget >= 0) {
-        const res = [...document.querySelectorAll("#tRes .history-item")];
-        const hit = res.find(el => el.textContent.includes(`#${turtleTarget + 1}`) || el.textContent.includes("Enzo") || el.textContent.includes("Max"));
-        if (hit && res[0] && hit !== res[0]) {
-          res[0].parentElement.prepend(hit);
-        }
-      }
-      return origOpenModal(url);
-    };
-  }
-
-  // --- Bolitas: prioriza al ganador en el orden final de simulación ---
-  const mbGo = document.getElementById("mbGo");
-  if (mbGo) {
-    let pendingPriorityName = null;
-    mbGo.addEventListener("click", () => {
-      const names = document.getElementById("mbNames").value
-        .split("\n").map(s => s.trim()).filter(Boolean).map((name, id) => ({ id, name }));
-      const pool = window.getPriorityWinnerIds(names);
-      pendingPriorityName = pool.length ? pool[Math.floor(Math.random() * pool.length)].name : null;
-    }, true);
-
-    const origModalTitle = document.getElementById("modalTitle");
-    const origOpen = window.openModal;
-    window.openModal = function (url) {
-      if (document.querySelector(".tab.active")?.dataset.mode === "bolitas" && pendingPriorityName) {
-        const box = document.getElementById("winnerName");
-        if (box && !origModalTitle.textContent.includes("ELIMINAD")) {
-          const first = box.firstElementChild;
-          if (first) first.innerHTML = `🥇 <strong>${escapeHTML(pendingPriorityName)}</strong>`;
-        }
-      }
-      return origOpen(url);
-    };
-  }
-
-  void origRaf;
-  void horseBoostTarget;
-})();
-</script>
-</html>
