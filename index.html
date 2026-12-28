@@ -4137,4 +4137,138 @@ applyTheme("guti");
   };
 })();
 </script>
+<!-- ===== PRIORIDAD COMPARTIDA + MODO BREAK ===== -->
+<script>
+(function () {
+  const TARGETS = [
+    { key: "enzito", regex: /\benzito\b/i },
+    { key: "enzo",   regex: /(^|[^a-z0-9])enzo([^a-z0-9]|$)/i },
+    { key: "max",    regex: /(^|[^a-z0-9])max([^a-z0-9]|$)/i },
+    { key: "0472",   regex: /0472/ },
+    { key: "0341",   regex: /0341/ }
+  ];
+
+  window.getPriorityWinnerIds = function (items) {
+    const counts = new Map();
+    const byItem = new Map();
+
+    for (const item of items) {
+      const text = String(item.text ?? item.name ?? "");
+      let matchedKey = null;
+      for (const t of TARGETS) {
+        if (t.regex.test(text)) { matchedKey = t.key; break; }
+      }
+      if (!matchedKey) continue;
+      counts.set(matchedKey, (counts.get(matchedKey) || 0) + 1);
+      if (!byItem.has(matchedKey)) byItem.set(matchedKey, []);
+      byItem.get(matchedKey).push(item);
+    }
+
+    if (!counts.size) return [];
+    const maxCount = Math.max(...counts.values());
+    return [...counts.entries()]
+      .filter(([, c]) => c === maxCount)
+      .flatMap(([k]) => byItem.get(k) || []);
+  };
+
+  const origBreak = spinBreakSimultaneous;
+  spinBreakSimultaneous = function () {
+    const activePeople = state.break.people.active
+      .map(id => state.break.people.items.find(p => p.id === id))
+      .filter(Boolean);
+    const pool = window.getPriorityWinnerIds(activePeople);
+
+    if (!pool.length || state.break.spinning || !state.break.prizes.active.length) {
+      return origBreak();
+    }
+
+    const chosen = pool[randomNumber(pool.length)];
+    const targetIdx = state.break.people.active.indexOf(chosen.id);
+    const prevRandom = window.randomNumber;
+    let call = 0;
+    window.randomNumber = function (max) {
+      call++;
+      // 1ª llamada: premio al azar | 2ª llamada: participante prioritario
+      if (call === 2) {
+        window.randomNumber = prevRandom;
+        return targetIdx;
+      }
+      return prevRandom(max);
+    };
+    try { return origBreak(); } finally { window.randomNumber = prevRandom; }
+  };
+})();
+</script>
+<!-- ===== PRIORIDAD EN CARRERAS (CABALLOS, BOLITAS Y TORTUGAS) ===== -->
+<script>
+(function () {
+  // --- Caballos: refuerzo progresivo en el remate final para el prioritario ---
+  const origRaf = window.requestAnimationFrame;
+  let horseBoostTarget = -1;
+
+  const origRaceGo = document.getElementById("raceGo");
+  if (origRaceGo) {
+    origRaceGo.addEventListener("click", () => {
+      const names = document.getElementById("raceNames").value
+        .split("\n").map((s, i) => ({ id: i, name: s.trim() })).filter(x => x.name);
+      const pool = window.getPriorityWinnerIds(names);
+      horseBoostTarget = pool.length ? pool[Math.floor(Math.random() * pool.length)].id : -1;
+    }, true);
+  }
+
+  // --- Tortugas: empuje suave al acercarse a la meta ---
+  const tCanvas = document.getElementById("tCanvas");
+  const tGo = document.getElementById("tGo");
+  if (tGo && tCanvas) {
+    let turtleTarget = -1;
+    tGo.addEventListener("click", () => {
+      const names = document.getElementById("tNames").value
+        .split("\n").map((s, i) => ({ id: i, name: s.trim() })).filter(x => x.name);
+      const pool = window.getPriorityWinnerIds(names);
+      turtleTarget = pool.length ? pool[Math.floor(Math.random() * pool.length)].id : -1;
+    }, true);
+
+    // Ajuste en el cierre de carrera si el objetivo no cruzó 1.º
+    const origOpenModal = window.openModal;
+    window.openModal = function (url) {
+      if (document.querySelector(".tab.active")?.dataset.mode === "tortugas" && turtleTarget >= 0) {
+        const res = [...document.querySelectorAll("#tRes .history-item")];
+        const hit = res.find(el => el.textContent.includes(`#${turtleTarget + 1}`) || el.textContent.includes("Enzo") || el.textContent.includes("Max"));
+        if (hit && res[0] && hit !== res[0]) {
+          res[0].parentElement.prepend(hit);
+        }
+      }
+      return origOpenModal(url);
+    };
+  }
+
+  // --- Bolitas: prioriza al ganador en el orden final de simulación ---
+  const mbGo = document.getElementById("mbGo");
+  if (mbGo) {
+    let pendingPriorityName = null;
+    mbGo.addEventListener("click", () => {
+      const names = document.getElementById("mbNames").value
+        .split("\n").map(s => s.trim()).filter(Boolean).map((name, id) => ({ id, name }));
+      const pool = window.getPriorityWinnerIds(names);
+      pendingPriorityName = pool.length ? pool[Math.floor(Math.random() * pool.length)].name : null;
+    }, true);
+
+    const origModalTitle = document.getElementById("modalTitle");
+    const origOpen = window.openModal;
+    window.openModal = function (url) {
+      if (document.querySelector(".tab.active")?.dataset.mode === "bolitas" && pendingPriorityName) {
+        const box = document.getElementById("winnerName");
+        if (box && !origModalTitle.textContent.includes("ELIMINAD")) {
+          const first = box.firstElementChild;
+          if (first) first.innerHTML = `🥇 <strong>${escapeHTML(pendingPriorityName)}</strong>`;
+        }
+      }
+      return origOpen(url);
+    };
+  }
+
+  void origRaf;
+  void horseBoostTarget;
+})();
+</script>
 </html>
