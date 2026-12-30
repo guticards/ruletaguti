@@ -4127,12 +4127,14 @@ applyTheme("guti");
         }
       }
     } else if (disqualifiedIds.size > 0) {
-      // Si ninguno cumple el mínimo, asegura que los que no llegan pierdan
       const validPool = active.filter(id => !disqualifiedIds.has(id));
       const disqPool = active.filter(id => disqualifiedIds.has(id));
 
-      if (mode === "last" && validPool.length > 0 && disqPool.length > 0) {
-        chosenId = disqPool[randomNumber(disqPool.length)];
+      if (mode === "last") {
+        // Eliminaciones al azar; solo evita que un descalificado gane el 1er puesto
+        if (active.length === 2 && validPool.length === 1 && disqPool.length === 1) {
+          chosenId = disqPool[0];
+        }
       } else if (mode === "first" && validPool.length > 0) {
         if (modeState.tierEnabled && modeState.currentTierStep <= modeState.maxTiers) {
           const tierRank = modeState.tierOrder === 'asc'
