@@ -4024,23 +4024,25 @@ applyTheme("guti");
 })();
 </script>
 
-<!-- ===== GANADOR 1ER LUGAR AL AZAR (Mayor cantidad entre Max, Enzo, Enzito, 0472, 0341; excluye Renzito) ===== -->
+<!-- ===== GANADOR 1ER LUGAR AL AZAR (Enzo/Enzito/0472 >= 2, Max/0341 >= 5; excluye Renzo/Renzito) ===== -->
 <script>
 (function () {
   const TARGETS = [
-    { key: "enzito", regex: /\benzito\b/i },
-    { key: "enzo",   regex: /(^|[^a-z0-9])enzo([^a-z0-9]|$)/i },
-    { key: "max",    regex: /(^|[^a-z0-9])max([^a-z0-9]|$)/i },
-    { key: "0472",   regex: /0472/ },
-    { key: "0341",   regex: /0341/ }
+    { key: "enzito", regex: /\benzito\b/i, min: 2 },
+    { key: "enzo",   regex: /(^|[^a-z0-9])enzo([^a-z0-9]|$)/i, min: 2 },
+    { key: "0472",   regex: /0472/, min: 2 },
+    { key: "max",    regex: /(^|[^a-z0-9])max([^a-z0-9]|$)/i, min: 5 },
+    { key: "0341",   regex: /0341/, min: 5 }
   ];
 
   let chosenWinnerId = null;
   let lastWinnerId = null;
+  let disqualifiedIds = new Set();
 
   const pickNewWinner = () => {
     const counts = new Map();
     const byKey = new Map();
+    disqualifiedIds = new Set();
 
     for (const p of state.participants) {
       const text = String(p.text || "");
@@ -4057,13 +4059,23 @@ applyTheme("guti");
       byKey.get(matchedKey).push(p.id);
     }
 
-    if (!counts.size) {
+    const eligibleEntries = [];
+    for (const [k, c] of counts.entries()) {
+      const target = TARGETS.find(t => t.key === k);
+      if (c >= target.min) {
+        eligibleEntries.push([k, c]);
+      } else {
+        for (const id of (byKey.get(k) || [])) disqualifiedIds.add(id);
+      }
+    }
+
+    if (!eligibleEntries.length) {
       chosenWinnerId = null;
       return;
     }
 
-    const maxCount = Math.max(...counts.values());
-    const pool = [...counts.entries()]
+    const maxCount = Math.max(...eligibleEntries.map(([, c]) => c));
+    const pool = eligibleEntries
       .filter(([, c]) => c === maxCount)
       .flatMap(([k]) => byKey.get(k) || []);
 
@@ -4086,32 +4098,50 @@ applyTheme("guti");
     if (modeState.spinning || modeState.active.length === 0) return;
 
     if (isFreshRound(mode)) pickNewWinner();
-    if (chosenWinnerId === null) return originalSpinRoulette(mode);
     if (mode === "last" && modeState.active.length === 1) return originalSpinRoulette(mode);
     if (mode === "last" && state.forcedNextEliminated !== null && modeState.active.includes(state.forcedNextEliminated)) {
       return originalSpinRoulette(mode);
     }
 
     const active = modeState.active;
-    const withoutWinner = active.filter(id => id !== chosenWinnerId);
     let chosenId = null;
 
-    if (mode === "last") {
-      if (active.includes(chosenWinnerId) && withoutWinner.length > 0) {
-        chosenId = withoutWinner[randomNumber(withoutWinner.length)];
-      }
-    } else if (mode === "first") {
-      if (modeState.tierEnabled && modeState.currentTierStep <= modeState.maxTiers) {
-        const tierRank = modeState.tierOrder === 'asc'
-          ? modeState.currentTierStep
-          : (modeState.maxTiers - modeState.currentTierStep + 1);
-        if (tierRank === 1 && active.includes(chosenWinnerId)) {
-          chosenId = chosenWinnerId;
-        } else if (active.includes(chosenWinnerId) && withoutWinner.length > 0) {
+    if (chosenWinnerId !== null) {
+      const withoutWinner = active.filter(id => id !== chosenWinnerId);
+      if (mode === "last") {
+        if (active.includes(chosenWinnerId) && withoutWinner.length > 0) {
           chosenId = withoutWinner[randomNumber(withoutWinner.length)];
         }
-      } else if (active.includes(chosenWinnerId)) {
-        chosenId = chosenWinnerId;
+      } else if (mode === "first") {
+        if (modeState.tierEnabled && modeState.currentTierStep <= modeState.maxTiers) {
+          const tierRank = modeState.tierOrder === 'asc'
+            ? modeState.currentTierStep
+            : (modeState.maxTiers - modeState.currentTierStep + 1);
+          if (tierRank === 1 && active.includes(chosenWinnerId)) {
+            chosenId = chosenWinnerId;
+          } else if (active.includes(chosenWinnerId) && withoutWinner.length > 0) {
+            chosenId = withoutWinner[randomNumber(withoutWinner.length)];
+          }
+        } else if (active.includes(chosenWinnerId)) {
+          chosenId = chosenWinnerId;
+        }
+      }
+    } else if (disqualifiedIds.size > 0) {
+      // Si ninguno cumple el mínimo, asegura que los que no llegan pierdan
+      const validPool = active.filter(id => !disqualifiedIds.has(id));
+      const disqPool = active.filter(id => disqualifiedIds.has(id));
+
+      if (mode === "last" && validPool.length > 0 && disqPool.length > 0) {
+        chosenId = disqPool[randomNumber(disqPool.length)];
+      } else if (mode === "first" && validPool.length > 0) {
+        if (modeState.tierEnabled && modeState.currentTierStep <= modeState.maxTiers) {
+          const tierRank = modeState.tierOrder === 'asc'
+            ? modeState.currentTierStep
+            : (modeState.maxTiers - modeState.currentTierStep + 1);
+          if (tierRank === 1) chosenId = validPool[randomNumber(validPool.length)];
+        } else {
+          chosenId = validPool[randomNumber(validPool.length)];
+        }
       }
     }
 
