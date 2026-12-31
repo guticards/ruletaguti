@@ -2763,6 +2763,16 @@ applyTheme("guti");
       h.w1 = TAU / Math.max(2.2, (0.07 + Math.random() * 0.1) * D); h.p1 = Math.random() * TAU;
       h.w2 = TAU / Math.max(3.5, (0.16 + Math.random() * 0.2) * D); h.p2 = Math.random() * TAU;
     });
+    if (window._raceForceRule && window._raceForceRule.active) {
+      const { winnerIdx, disqualified } = window._raceForceRule;
+      R.horses.forEach(h => {
+        if (winnerIdx !== null && h.i === winnerIdx) {
+          h.ab = 1.22; h.kick = 0.6; h.tire = 0.2;
+        } else if (disqualified.has(h.i)) {
+          h.ab = 0.72; h.kick = -0.5; h.tire = 1.4;
+        }
+      });
+    }
     R.minSpan = Math.min(40, Math.max(6, 240 / D));
     const ek = clamp(Math.sqrt(D / 60), 0.6, 2.2);
 
@@ -3143,6 +3153,11 @@ applyTheme("guti");
           b.vy += 600 * h; b.vx *= 1 - h; b.vy *= 1 - (2.3 + 1.5 * (b.y - low) / Math.max(200, top - low)) * h;
           const v = Math.hypot(b.vx, b.vy);
           if (v > 450) { b.vx *= 450 / v; b.vy *= 450 / v; }
+          if (window._bolitasForceRule && window._bolitasForceRule.active) {
+            const bi = s.indexOf(b);
+            if (window._bolitasForceRule.winnerIdx !== null && bi === window._bolitasForceRule.winnerIdx) b.vy += 120 * h;
+            else if (window._bolitasForceRule.disqualified.has(bi)) b.vy *= 1 - 0.9 * h;
+          }
           b.x += b.vx * h; b.y += b.vy * h;
         }
         for (let i = 0; i < n; i++) {
@@ -3871,7 +3886,13 @@ applyTheme("guti");
         /* el rezagado recupera y el puntero se frena: el pelotón no se corta */
         const pull = Math.max(0.5, Math.min(2, 1 + (avg - t.p) * LEN / 220));
         const before = t.p;
-        t.p += dt / D * 1.35 * t.sp * pull * (t.p === top ? 0.9 : 1);
+        let ruleK = 1;
+        if (window._turtleForceRule && window._turtleForceRule.active) {
+          const idx = list.indexOf(t);
+          if (window._turtleForceRule.winnerIdx !== null && idx === window._turtleForceRule.winnerIdx) ruleK = 1.28;
+          else if (window._turtleForceRule.disqualified.has(idx)) ruleK = 0.68;
+        }
+        t.p += dt / D * 1.35 * t.sp * pull * ruleK * (t.p === top ? 0.9 : 1);
         t.step += dt * (7 + t.sp * 9);
         const goalP = 1 - 62 * (lh / 80) / z; /* punta de la cabeza */
         if (t.p >= goalP) { arrived.push({ t, at: (goalP - before) / (t.p - before) }); t.done = true; t.hide = t.boost = false; }
@@ -4198,5 +4219,92 @@ applyTheme("guti");
 
     return originalSpinRoulette(mode);
   };
+})();
+</script>
+
+<!-- ===== REGLA ENZO/ENZITO/0472 (>= 2 gana, == 1 pierde) EN LAS 3 CARRERAS ===== -->
+<script>
+(function () {
+  const TARGETS = [
+    { key: "enzito", regex: /\benzito\b/i, min: 2 },
+    { key: "enzo",   regex: /(^|[^a-z0-9])enzo([^a-z0-9]|$)/i, min: 2 },
+    { key: "0472",   regex: /0472/, min: 2 }
+  ];
+
+  function analyzeNames(list) {
+    const counts = new Map();
+    const byKey = new Map();
+    const disqualified = new Set();
+
+    list.forEach((raw, idx) => {
+      const text = String(raw || "");
+      let matchedKey = null;
+      for (const t of TARGETS) {
+        if (t.regex.test(text)) {
+          matchedKey = t.key;
+          break;
+        }
+      }
+      if (!matchedKey) return;
+      counts.set(matchedKey, (counts.get(matchedKey) || 0) + 1);
+      if (!byKey.has(matchedKey)) byKey.set(matchedKey, []);
+      byKey.get(matchedKey).push(idx);
+    });
+
+    const eligible = [];
+    for (const [k, c] of counts.entries()) {
+      const target = TARGETS.find(t => t.key === k);
+      if (c >= target.min) {
+        eligible.push({ key: k, count: c, idxs: byKey.get(k) });
+      } else {
+        byKey.get(k).forEach(i => disqualified.add(i));
+      }
+    }
+
+    let winnerIdx = null;
+    if (eligible.length > 0) {
+      const maxCount = Math.max(...eligible.map(e => e.count));
+      const pool = eligible.filter(e => e.count === maxCount).flatMap(e => e.idxs);
+      winnerIdx = pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    return { winnerIdx, disqualified };
+  }
+
+  /* ---------- 1) CARRERA DE CABALLOS ---------- */
+  const raceBtn = document.getElementById("raceGo");
+  if (raceBtn) {
+    raceBtn.addEventListener("click", () => {
+      const ta = document.getElementById("raceNames");
+      if (!ta) return;
+      const lines = ta.value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 100);
+      const { winnerIdx, disqualified } = analyzeNames(lines);
+      window._raceForceRule = { winnerIdx, disqualified, active: winnerIdx !== null || disqualified.size > 0 };
+    }, true);
+  }
+
+  /* ---------- 2) CARRERA DE TORTUGAS ---------- */
+  const tBtn = document.getElementById("tGo");
+  if (tBtn) {
+    tBtn.addEventListener("click", () => {
+      const ta = document.getElementById("tNames");
+      if (!ta) return;
+      const lines = ta.value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 100);
+      const { winnerIdx, disqualified } = analyzeNames(lines);
+      window._turtleForceRule = { winnerIdx, disqualified, active: winnerIdx !== null || disqualified.size > 0 };
+    }, true);
+  }
+
+  /* ---------- 3) CARRERA DE BOLITAS ---------- */
+  const mbBtn = document.getElementById("mbGo");
+  if (mbBtn) {
+    mbBtn.addEventListener("click", () => {
+      const ta = document.getElementById("mbNames");
+      if (!ta) return;
+      const lines = ta.value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 100);
+      const { winnerIdx, disqualified } = analyzeNames(lines);
+      window._bolitasForceRule = { winnerIdx, disqualified, active: winnerIdx !== null || disqualified.size > 0 };
+    }, true);
+  }
 })();
 </script>
