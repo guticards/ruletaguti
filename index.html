@@ -3510,26 +3510,35 @@ applyTheme("guti");
       ctx.lineWidth = n > 150 ? 0.4 : n > 80 ? 1 : 3;
       ctx.stroke();
 
-      let text = names.get(id) || "", fs = size;
+      /* El texto se ajusta al ancho real de su casilla y nunca sale de ella */
+      let text = names.get(id) || "";
+      const end = radius - 14, half = Math.min(slice / 2, Math.PI / 2);
+      let fs = Math.floor(Math.max(5, Math.min(size, 1.6 * (end - 40) * Math.sin(half))));
+      const minFs = Math.min(fs, n > 150 ? 6 : 10);
+      /* Cuanto más cerca del centro, más angosta es la casilla */
+      const room = f => Math.min(maxWidth, end - Math.max(70, f * 0.65 / Math.sin(half)));
+      const setFont = () => ctx.font = `800 ${fs}px sans-serif`;
       ctx.save();
+      ctx.clip(); /* recorta a la casilla dibujada */
       ctx.translate(center, center);
       ctx.rotate(start + slice / 2);
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
-      ctx.font = `800 ${fs}px sans-serif`;
-      while (fs > 7 && ctx.measureText(text).width > maxWidth) ctx.font = `800 ${--fs}px sans-serif`;
-      if (ctx.measureText(text).width > maxWidth) {
-        while (text.length > 1 && ctx.measureText(text + "…").width > maxWidth) text = text.slice(0, -1);
-        text += "…";
+      setFont();
+      while (fs > minFs && ctx.measureText(text).width > room(fs)) { fs--; setFont(); }
+      if (ctx.measureText(text).width > room(fs)) {
+        const chars = Array.from(text);
+        while (chars.length > 1 && ctx.measureText(chars.join("") + "…").width > room(fs)) chars.pop();
+        text = chars.join("") + "…";
       }
       if (c.textStroke) {
         ctx.lineJoin = "round";
         ctx.lineWidth = Math.max(1.5, fs / 6);
         ctx.strokeStyle = c.textStroke;
-        ctx.strokeText(text, radius - 8, 0);
+        ctx.strokeText(text, end, 0);
       }
       ctx.fillStyle = color;
-      ctx.fillText(text, radius - 8, 0);
+      ctx.fillText(text, end, 0);
       ctx.restore();
     });
 
@@ -3559,7 +3568,35 @@ applyTheme("guti");
   redrawAll();
 })();
 </script>
-<!-- ===== CARRERA DE TORTUGAS: pegar justo antes de </html> ===== -->
+<!-- ===== CARRERA DE TORTUGAS: pegar justo antes de <!-- ===== MODO ROSARIO COLECCIONES ===== -->
+<style>
+[data-theme="rosario"] {
+  --theme-bg-gradient: radial-gradient(ellipse at 50% -10%, rgba(22,139,255,.48) 0%, rgba(22,139,255,.13) 36%, transparent 62%), radial-gradient(circle at 96% 92%, rgba(22,139,255,.26) 0%, transparent 40%), radial-gradient(circle at 3% 68%, rgba(245,244,242,.09) 0%, transparent 35%), repeating-radial-gradient(circle at 50% 42%, rgba(22,139,255,.055) 0 2px, transparent 2px 34px), linear-gradient(165deg, #000000 0%, #020812 55%, #000000 100%);
+  --theme-header-border: #168bff; --theme-title-color: #ffffff; --theme-subtitle-color: #4aa8ff;
+  --theme-tab-active-bg: linear-gradient(135deg, #168bff, #07458f);
+  --theme-btn-primary-bg: linear-gradient(135deg, #168bff, #0758b5);
+  --theme-wheel-stroke: #f5f4f2; --theme-wheel-slice-even: rgba(22,139,255,.62); --theme-wheel-slice-odd: rgba(3,8,18,.66);
+  --theme-wheel-text-even: #ffffff; --theme-wheel-text-odd: #ffffff; --theme-wheel-palette: ; --theme-wheel-text-stroke: rgba(0,0,0,.9); --theme-wheel-empty: rgba(4,12,26,.75);
+  --azul: #dcecff; --rojo: #4aa8ff; --celeste-claro: rgba(22,139,255,.18);
+  --hb: #168bff; --acc: #168bff; --g: 22,139,255; --hdr: linear-gradient(180deg, rgba(0,0,0,.98), rgba(4,16,34,.96));
+  --pnl: rgba(5,11,22,.92); --vbg: #040a15; --fld: #08152a; --fl: #1d4f8c; --lab: #b7d8ff; --sf: #f5f4f2;
+  --wc: #f5f4f2; --ring: #f5f4f2; --bad: #8cc6ff; --dot: #168bff; --lk: #6cbaff; --emo: "🌀 "; --lpos: 50% 50%; --bgc: #000000;
+  --wbg: url("rosario.jpeg") center / 135% auto no-repeat;
+}
+[data-theme="rosario"] .wheel-box::before { filter: blur(3px); }
+[data-theme="rosario"] .card, [data-theme="rosario"] .history, [data-theme="rosario"] .live-clock-card { border-top: 3px solid #168bff; }
+[data-theme="rosario"] canvas { box-shadow: 0 0 0 4px #f5f4f2, 0 0 0 9px #000, 0 0 0 13px #168bff, 0 0 45px rgba(22,139,255,.75); }
+[data-theme="rosario"] .logo-title img { object-view-box: inset(22% 14% 22% 14%); object-fit: contain; }
+</style>
+<script>
+(function () {
+  THEME_TITLES.rosario = "Ruleta de Rosario Colecciones";
+  THEME_LOGOS.rosario = "rosario.jpeg";
+  const select = document.getElementById("themeSelect");
+  select.insertBefore(new Option("🌀 Modo Rosario Colecciones", "rosario"), select.querySelector('option[value="neutro"]'));
+})();
+</script>
+</html> ===== -->
 <script>
 (function () {
   const $ = id => document.getElementById(id), TAU = Math.PI * 2, X0 = 120, TOP = 90;
